@@ -144,6 +144,18 @@ namespace MultiBrowser
             Shot(ad, Path.Combine(outDir, "dialog-args.png"));
             ad.Close();
 
+            UninstallDialog ud = new UninstallDialog();
+            ud.Show();
+            Pump();
+            Shot(ud, Path.Combine(outDir, "dialog-uninstall.png"));
+            ud.Close();
+
+            HelpDialog hd = new HelpDialog();
+            hd.Show();
+            Pump();
+            Shot(hd, Path.Combine(outDir, "dialog-help.png"));
+            hd.Close();
+
             // 最小尺寸
             MainForm f4 = new MainForm();
             f4.StartPosition = FormStartPosition.Manual;

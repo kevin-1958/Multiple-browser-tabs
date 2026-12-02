@@ -107,6 +107,22 @@ namespace MultiBrowser
             System.Threading.Thread.Sleep(400);
             Check(kerr == null && victim.HasExited, "taskkill 能结束指定进程树");
 
+            // 卸载备份
+            string profileDir = Path.Combine(d.Root, "01002");
+            Directory.CreateDirectory(profileDir);
+            File.WriteAllText(Path.Combine(profileDir, "Cookies"), "x");
+            string backupDir = Path.Combine(tmp, "backup");
+            Uninstaller.Backup(d, backupDir, true, null);
+            Check(File.Exists(Path.Combine(backupDir, "data.json")), "备份包含 data.json");
+            Check(File.Exists(Path.Combine(backupDir, "restore-info.txt")), "备份包含恢复说明");
+            Check(Directory.Exists(Path.Combine(backupDir, "Profiles", "01002")), "备份包含浏览器数据目录");
+            Check(File.Exists(Path.Combine(backupDir, "Profiles", "01002", "Cookies")), "备份文件内容完整");
+            Check(File.ReadAllText(Path.Combine(backupDir, "restore-info.txt")).Contains("01002"), "恢复说明含编号映射");
+
+            string backupDir2 = Path.Combine(tmp, "backup2");
+            Uninstaller.Backup(d, backupDir2, false, null);
+            Check(!Directory.Exists(Path.Combine(backupDir2, "Profiles")), "不勾选时不备份浏览器数据");
+
             // 浏览器检测
             List<BrowserInfo> found = BrowserFinder.Detect();
             Console.WriteLine("检测到 " + found.Count + " 个浏览器");

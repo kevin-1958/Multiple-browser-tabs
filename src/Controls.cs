@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace MultiBrowser
 {
-    internal enum BtnStyle { Primary, Outline, Ghost, Danger, Soft }
+    internal enum BtnStyle { Primary, Outline, Ghost, Danger, DangerSolid, Soft }
 
     /// <summary>自绘按钮</summary>
     internal class FlatButton : Control, IButtonControl
@@ -90,6 +90,10 @@ namespace MultiBrowser
                 case BtnStyle.Danger:
                     bg = (hover && on) ? Theme.DangerSoft : BackColor;
                     fg = on ? (hover ? Theme.Danger : Theme.Muted) : Theme.Faint;
+                    break;
+                case BtnStyle.DangerSolid:
+                    bg = !on ? Color.FromArgb(232, 232, 236) : (hover ? Color.FromArgb(184, 44, 44) : Color.FromArgb(212, 62, 62));
+                    fg = on ? Color.White : Color.FromArgb(170, 172, 180);
                     break;
                 case BtnStyle.Soft:
                     bg = (hover && on) ? Color.FromArgb(224, 233, 255) : Theme.AccentSoft;

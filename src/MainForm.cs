@@ -83,6 +83,7 @@ namespace MultiBrowser
         private Panel divider;
         private FlatButton btnUninstall;
         private FlatButton btnImport;
+        private FlatButton btnHelp;
         private FlatButton btnExport;
         private BrowserCard browserCard;
         private Toast toast;
@@ -168,10 +169,17 @@ namespace MultiBrowser
             divider.BackColor = Theme.Border;
 
             btnUninstall = new FlatButton();
-            btnUninstall.Text = Lang.T("卸载");
+            btnUninstall.Text = Lang.T("卸载程序");
             btnUninstall.Style = BtnStyle.Danger;
-            btnUninstall.Click += delegate { UninstallSelected(); };
-            tips.SetToolTip(btnUninstall, Lang.T("删除选中配置及其浏览器数据目录"));
+            btnUninstall.Click += delegate { UninstallProgram(); };
+            tips.SetToolTip(btnUninstall, Lang.T("卸载本程序（可先备份配置和浏览器数据）"));
+
+            btnHelp = new FlatButton();
+            btnHelp.Text = "?";
+            btnHelp.Font = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold);
+            btnHelp.Style = BtnStyle.Outline;
+            btnHelp.Click += delegate { ShowHelp(); };
+            tips.SetToolTip(btnHelp, Lang.T("帮助：这个程序怎么用"));
 
             btnImport = new FlatButton();
             btnImport.Text = Lang.T("导入");
@@ -201,6 +209,7 @@ namespace MultiBrowser
             card.Controls.Add(btnUninstall);
             card.Controls.Add(btnImport);
             card.Controls.Add(btnExport);
+            card.Controls.Add(btnHelp);
             card.Controls.Add(browserCard);
             card.Controls.Add(toast);
 
@@ -265,8 +274,9 @@ namespace MultiBrowser
 
             divider.SetBounds(pad, bottomY, W - pad * 2, 1);
 
-            btnUninstall.SetBounds(pad, bottomY + Theme.S(15), Theme.S(76), Theme.S(34));
-            btnExport.SetBounds(W - pad - Theme.S(76), bottomY + Theme.S(15), Theme.S(76), Theme.S(34));
+            btnUninstall.SetBounds(pad, bottomY + Theme.S(15), Theme.S(92), Theme.S(34));
+            btnHelp.SetBounds(W - pad - Theme.S(36), bottomY + Theme.S(14), Theme.S(36), Theme.S(36));
+            btnExport.SetBounds(btnHelp.Left - Theme.S(10) - Theme.S(76), bottomY + Theme.S(15), Theme.S(76), Theme.S(34));
             btnImport.SetBounds(btnExport.Left - Theme.S(10) - Theme.S(76), bottomY + Theme.S(15), Theme.S(76), Theme.S(34));
             browserCard.SetBounds((W - browserCard.Width) / 2, bottomY + Theme.S(8),
                                   browserCard.Width, Theme.S(48));
@@ -811,6 +821,73 @@ namespace MultiBrowser
             ShowToast(string.Format(Lang.T("已卸载「{0}」"), p.Name), false);
         }
 
+        // ---------------- 卸载 / 帮助 ----------------
+
+        /// <summary>卸载本程序（可先备份数据）</summary>
+        private void UninstallProgram()
+        {
+            using (UninstallDialog dlg = new UninstallDialog())
+            {
+                if (dlg.ShowDialog(this) != DialogResult.OK) return;
+                RunUninstall(dlg.DoBackup, dlg.BackupProfiles, dlg.DeleteData, dlg.BackupPath);
+            }
+        }
+
+        private void RunUninstall(bool backup, bool backupProfiles, bool deleteData, string dest)
+        {
+            bool failed = false;
+            using (ProgressForm pf = new ProgressForm(Lang.T("正在卸载…")))
+            {
+                pf.Show(this);
+                Application.DoEvents();
+                try
+                {
+                    if (backup)
+                    {
+                        pf.Status(Lang.T("正在备份配置…"));
+                        Uninstaller.Backup(data, dest, backupProfiles,
+                            delegate(string s) { pf.Status(s); });
+                    }
+                    pf.Status(Lang.T("正在清理快捷方式和卸载信息…"));
+                    Uninstaller.RemoveShortcuts();
+                    Uninstaller.RemoveRegistry();
+                    if (deleteData)
+                    {
+                        pf.Status(Lang.T("正在删除本机数据…"));
+                        Uninstaller.DeleteData(data);
+                    }
+                    pf.Status(Lang.T("正在删除程序文件…"));
+                    Uninstaller.ScheduleSelfDelete();
+                }
+                catch (Exception ex)
+                {
+                    failed = true;
+                    MessageBox.Show(this, Lang.T("卸载时出错：") + ex.Message, Lang.T("卸载本程序"),
+                                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                finally
+                {
+                    if (!pf.IsDisposed) pf.Close();
+                }
+            }
+            if (failed) return;
+
+            string done = backup
+                ? string.Format(Lang.T("已备份到 {0}，程序将退出并删除自身。"), dest)
+                : Lang.T("程序将退出并删除自身文件。");
+            MessageBox.Show(this, done, Lang.T("卸载本程序"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Close();
+            Application.Exit();
+        }
+
+        /// <summary>帮助说明</summary>
+        private void ShowHelp()
+        {
+            using (HelpDialog dlg = new HelpDialog())
+            {
+                dlg.ShowDialog(this);
+            }
+        }
         // ---------------- 启动 ----------------
 
         private void LaunchSelected()

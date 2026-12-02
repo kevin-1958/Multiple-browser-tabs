@@ -226,7 +226,38 @@ namespace MultiBrowser
             Add(m, "配置", "Profile");
             Add(m, "浏览器", "Browser");
 
-            // ---- 程序级 ----
+            // ---- 卸载 / 帮助 ----
+            Add(m, "卸载程序", "Uninstall");
+            Add(m, "卸载本程序（可先备份配置和浏览器数据）", "Uninstall this app (optionally back up first)");
+            Add(m, "卸载 - 多开浏览器配置管理器", "Uninstall - Multi-Browser Profile Manager");
+            Add(m, "卸载本程序", "Uninstall this app");
+            Add(m, "将删除程序文件、桌面与开始菜单快捷方式。\n配置清单和浏览器数据建议先备份，备份后仍保留在本机，可随时恢复。",
+                  "Program files, desktop and Start-menu shortcuts will be removed.\nBack up your profile list and browser data first if you may need them later.");
+            Add(m, "卸载前先备份配置和浏览器数据到：", "Back up profiles and browser data before uninstalling to:");
+            Add(m, "选择备份目录", "Choose backup folder");
+            Add(m, "备份中包含浏览器数据目录（体积可能很大，几十 MB 到几 GB）",
+                  "Include browser data folders in the backup (can be large, tens of MB to a few GB)");
+            Add(m, "卸载时删除本机的配置和浏览器数据（不勾选则保留）",
+                  "Also delete local profiles and browser data (kept if unchecked)");
+            Add(m, "注意：程序正在运行，卸载会在窗口关闭后删除自身文件。数据默认保留，方便以后恢复。",
+                  "Note: the app is running; its own files are deleted after the window closes. Your data is kept by default.");
+            Add(m, "备份目录：", "Backup folder: ");
+            Add(m, "请选择备份目录。", "Please choose a backup folder.");
+            Add(m, "正在卸载…", "Uninstalling…");
+            Add(m, "正在备份配置…", "Backing up profiles…");
+            Add(m, "正在复制 ", "Copying ");
+            Add(m, "正在清理快捷方式和卸载信息…", "Cleaning shortcuts and uninstall info…");
+            Add(m, "正在删除本机数据…", "Deleting local data…");
+            Add(m, "正在删除程序文件…", "Removing program files…");
+            Add(m, "卸载时出错：", "Uninstall failed: ");
+            Add(m, "已备份到 {0}，程序将退出并删除自身。", "Backed up to {0}. The app will exit and delete itself.");
+            Add(m, "程序将退出并删除自身文件。", "The app will exit and delete its own files.");
+            Add(m, "帮助：这个程序怎么用", "Help: how to use this app");
+            Add(m, "帮助 - 多开浏览器配置管理器", "Help - Multi-Browser Profile Manager");
+            Add(m, "怎么用这个程序", "How to use this app");
+            Add(m, "关闭", "Close");
+            Add(m, "删除配置（可含数据）", "Delete profile (with data)");
+            Add(m, "删除配置", "Delete profile");            // ---- 程序级 ----
             Add(m, "程序启动失败：", "Startup failed: ");
             Add(m, "发生错误：", "Error: ");
             Add(m, "未处理异常: ", "Unhandled exception: ");

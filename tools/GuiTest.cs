@@ -174,6 +174,16 @@ namespace MultiBrowser
             Check(after.Categories[1].Configs.Count == firstConfigs, "下移后配置仍挂在该分类下");
             Check(after.Categories[1].Index == firstIndex, "编号不随顺序变化");
 
+            // 新增：卸载程序按钮 / 帮助按钮 / 卸载弹窗默认值
+            FlatButton un = (FlatButton)Field("btnUninstall");
+            Check(un != null && un.Text.IndexOf("卸载程序") >= 0, "左下角按钮已改为「卸载程序」");
+            FlatButton help = (FlatButton)Field("btnHelp");
+            Check(help != null && help.Text == "?", "右下角有帮助按钮");
+            UninstallDialog ud = new UninstallDialog();
+            Check(ud.DoBackup && ud.BackupProfiles && !ud.DeleteData, "卸载弹窗默认先备份、不删数据");
+            Check(ud.BackupPath.Length > 0, "备份目录有默认值");
+            ud.Dispose();
+
             // 中英文切换（重建界面）
             threw = false;
             try { Call1("SetLanguage", Lang.English); }
