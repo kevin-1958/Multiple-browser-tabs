@@ -367,12 +367,14 @@ namespace MultiBrowser
             status.Font = Theme.Tiny;
             status.ForeColor = writable ? Theme.Muted : Theme.Danger;
             status.BackColor = Color.White;
-            status.SetBounds(Theme.S(24), Theme.S(172), Theme.S(500), Theme.S(40));
+            // 宽度必须在「打开目录」按钮左边收住，否则标签的白色背景会盖住按钮左边框
+            status.SetBounds(Theme.S(24), Theme.S(172), Theme.S(468), Theme.S(40));
 
             FlatButton openData = new FlatButton();
             openData.Text = Lang.T("打开目录");
             openData.Style = BtnStyle.Outline;
             openData.SetBounds(Theme.S(508), Theme.S(170), Theme.S(88), Theme.S(32));
+            openData.BringToFront();
             openData.Click += delegate
             {
                 try

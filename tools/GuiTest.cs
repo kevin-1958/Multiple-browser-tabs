@@ -43,6 +43,38 @@ namespace MultiBrowser
             return mi.Invoke(form, null);
         }
 
+        /// <summary>检查“不透明 Label 盖住按钮”这类重叠（之前设置窗口的按钮左边就被状态文字挡掉了）</summary>
+        private static void CheckOverlaps(Form f, string name)
+        {
+            int bad = 0;
+            foreach (Control c in All(f))
+            {
+                FlatButton b = c as FlatButton;
+                if (b == null) continue;
+                foreach (Control o in b.Parent.Controls)
+                {
+                    if (o == b) continue;
+                    Label lb = o as Label;
+                    if (lb == null || !lb.Visible) continue;
+                    if (lb.BackColor.A != 255) continue;
+                    if (lb.Bounds.IntersectsWith(b.Bounds) && lb.Bounds.Width > 0)
+                    {
+                        bad++;
+                        Console.WriteLine("   重叠: " + name + " 的 Label[" + lb.Text.Substring(0, Math.Min(12, lb.Text.Length)) + "] 盖住了按钮[" + b.Text + "]");
+                    }
+                }
+            }
+            Check(bad == 0, name + " 没有 Label 盖住按钮");
+        }
+
+        private static System.Collections.Generic.IEnumerable<Control> All(Control root)
+        {
+            foreach (Control c in root.Controls)
+            {
+                yield return c;
+                foreach (Control inner in All(c)) yield return inner;
+            }
+        }
         private static void Pump()
         {
             for (int i = 0; i < 5; i++)
@@ -199,6 +231,15 @@ namespace MultiBrowser
             Check(!threw, "切回中文不抛异常");
             Check(form.Text.IndexOf("多开浏览器") >= 0, "窗口标题已切回中文");
             Check(Store.Load().Language == Lang.Chinese, "语言选择已保存");
+
+            CheckOverlaps(form, "主窗口");
+
+            // 各弹窗也查一遍
+            using (SettingsDialog sd = new SettingsDialog(Store.DefaultRoot, true, false)) CheckOverlaps(sd, "设置");
+            using (UninstallDialog ud2 = new UninstallDialog()) CheckOverlaps(ud2, "卸载");
+            using (HelpDialog hd = new HelpDialog()) CheckOverlaps(hd, "帮助");
+            using (ArgsDialog ad = new ArgsDialog("测试", "--user-data-dir=x", "")) CheckOverlaps(ad, "启动参数");
+            using (NameDialog nd = new NameDialog("新建分类", "新建分类", "x", "提示", "创建")) CheckOverlaps(nd, "名称");
 
             form.Close();
             Console.WriteLine();
