@@ -11,6 +11,7 @@ testinstall*/
 setup-trace.log
 *.log
 shots/data/
+shots/log.txt
 
 # 系统
 Thumbs.db
