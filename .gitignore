@@ -8,6 +8,8 @@ dist/_build_new.exe
 
 # 安装测试 / 临时文件
 testinstall*/
+testdata/
+shots/data*/
 setup-trace.log
 *.log
 shots/data/
