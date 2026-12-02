@@ -1,0 +1,17 @@
+# 构建产物 / 旧版本
+dist/_旧版本/
+dist/_旧版本_*/
+dist/_build_new.exe
+
+# 私钥：不要提交（只需提交公钥 .cer）
+证书/*.pfx
+
+# 安装测试 / 临时文件
+testinstall*/
+setup-trace.log
+*.log
+shots/data/
+
+# 系统
+Thumbs.db
+desktop.ini

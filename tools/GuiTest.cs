@@ -1,0 +1,178 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using System.Windows.Forms;
+
+namespace MultiBrowser
+{
+    /// <summary>界面级回归测试：模拟点击/右键选中，确认不会“访问已释放的对象”</summary>
+    internal static class GuiTest
+    {
+        private static int fails;
+        private static int passes;
+        private static MainForm form;
+
+        private static void Check(bool ok, string what)
+        {
+            if (ok) { passes++; Console.WriteLine("PASS  " + what); }
+            else { fails++; Console.WriteLine("FAIL  " + what); }
+        }
+
+        private static object Field(string name)
+        {
+            FieldInfo fi = typeof(MainForm).GetField(name, BindingFlags.NonPublic | BindingFlags.Instance);
+            return fi.GetValue(form);
+        }
+
+        private static void Call(string name, params object[] args)
+        {
+            MethodInfo mi = typeof(MainForm).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance);
+            mi.Invoke(form, args);
+        }
+
+        private static object CallRet(string name)
+        {
+            MethodInfo mi = typeof(MainForm).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance);
+            return mi.Invoke(form, null);
+        }
+
+        private static void Pump()
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                Application.DoEvents();
+                System.Threading.Thread.Sleep(30);
+            }
+        }
+
+        [STAThread]
+        private static void Main()
+        {
+            string tmp = Path.Combine(Path.GetTempPath(), "mbgui_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tmp);
+            Store.DataOverride = Path.Combine(tmp, "data");
+            Directory.CreateDirectory(Store.DataOverride);
+
+            Theme.ApplyDpi();
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+
+            AppData d = new AppData();
+            d.Root = Path.Combine(tmp, "Profiles");
+            d.BrowserPath = "";
+            for (int c = 1; c <= 3; c++)
+            {
+                Category cat = new Category();
+                cat.Index = c;
+                cat.Name = "分类-0" + c;
+                for (int k = 1; k <= 3; k++)
+                {
+                    ProfileConfig p = new ProfileConfig();
+                    p.Seq = k;
+                    p.Name = "账号" + c + "" + k;
+                    p.Dir = Rules.DirFor(d.Root, Rules.Number(c, k));
+                    cat.Configs.Add(p);
+                }
+                d.Categories.Add(cat);
+            }
+            Store.Save(d);
+
+            form = new MainForm();
+            form.Show();
+            Pump();
+
+            HStrip cfgStrip = (HStrip)Field("cfgStrip");
+            HStrip catStrip = (HStrip)Field("catStrip");
+            Check(cfgStrip.Controls.Count >= 2, "配置卡片已生成");
+
+            // 找到第一张配置卡片
+            ConfigTile tile = null;
+            for (int i = 0; i < cfgStrip.Controls.Count; i++)
+            {
+                ConfigTile t = cfgStrip.Controls[i] as ConfigTile;
+                if (t != null && t.Config != null) { tile = t; break; }
+            }
+            Check(tile != null, "找到配置卡片");
+
+            // 模拟左键单击（以前会重建列表，导致后续访问已释放对象）
+            bool threw = false;
+            try { Call("OnTileClick", tile, EventArgs.Empty); }
+            catch (Exception ex) { threw = true; Console.WriteLine("   异常: " + ex.GetType().Name + " " + ex.Message); }
+            Check(!threw, "单击配置卡片不抛异常");
+
+            int sel = (int)Field("selSeq");
+            Check(sel == tile.Config.Seq, "选中序号正确");
+
+            // 再次单击另一张卡片
+            ConfigTile tile2 = null;
+            for (int i = 0; i < cfgStrip.Controls.Count; i++)
+            {
+                ConfigTile t = cfgStrip.Controls[i] as ConfigTile;
+                if (t != null && t.Config != null && t != tile) { tile2 = t; break; }
+            }
+            threw = false;
+            try { Call("OnTileClick", tile2, EventArgs.Empty); }
+            catch (Exception ex) { threw = true; Console.WriteLine("   异常: " + ex.GetType().Name + " " + ex.Message); }
+            Check(!threw, "切换选中不抛异常");
+            Check((int)Field("selSeq") == tile2.Config.Seq, "切换后选中序号正确");
+
+            // 模拟重建（删除/新增/刷新会走这里）：旧卡片必须延迟释放
+            ConfigTile old = tile2;
+            threw = false;
+            try { Call("RefreshAll"); }
+            catch (Exception ex) { threw = true; Console.WriteLine("   异常: " + ex.GetType().Name + " " + ex.Message); }
+            Check(!threw, "刷新列表不抛异常");
+            Check(!old.IsDisposed, "刷新后旧卡片不是立刻释放（等事件回调结束再释放）");
+            Pump();
+            Check(old.IsDisposed, "消息循环空闲后旧卡片已释放");
+
+            // 切换分类
+            CategoryChip chip = null;
+            for (int i = 0; i < catStrip.Controls.Count; i++)
+            {
+                CategoryChip c = catStrip.Controls[i] as CategoryChip;
+                if (c != null && c.CatIndex == 2) { chip = c; break; }
+            }
+            threw = false;
+            try { Call("OnChipClick", chip, EventArgs.Empty); }
+            catch (Exception ex) { threw = true; Console.WriteLine("   异常: " + ex.GetType().Name + " " + ex.Message); }
+            Check(!threw, "切换分类不抛异常");
+            Check((int)Field("selCat") == 2, "分类选中正确");
+            Check(cfgStrip.Controls.Count == 4, "第二分类有 3 张卡片 + 新建卡片");
+
+            // 分类下拉菜单
+            object menuObj = CallRet("BuildCategoryMenu");
+            ContextMenuStrip cm = menuObj as ContextMenuStrip;
+            Check(cm != null, "能构建分类下拉菜单");
+            // 3 个分类 + 1 分隔 + 上移/下移 + 1 分隔 + 重命名/删除
+            Check(cm != null && cm.Items.Count == 9, "下拉菜单项数量正确");
+            if (cm != null) cm.Dispose();
+
+            // 调整顺序：把第一个分类下移一位（用窗体内存里的对象）
+            AppData live = (AppData)Field("data");
+            Store.Save(live);
+            AppData before = Store.Load();
+            Category firstCat = live.Categories[0];
+            int firstIndex = firstCat.Index;
+            Category secondCat = live.Categories[1];
+            int firstConfigs = firstCat.Configs.Count;
+            threw = false;
+            try { Call("MoveCategory", firstCat, 1); }
+            catch (Exception ex) { threw = true; Console.WriteLine("   异常: " + ex.GetType().Name + " " + ex.Message); }
+            Check(!threw, "分类下移不抛异常");
+
+            AppData after = Store.Load();
+            Check(after.Categories[0].Index == secondCat.Index &&
+                  after.Categories[1].Index == firstIndex, "顺序已交换并落盘");
+            Check(after.Categories[1].Configs.Count == firstConfigs, "下移后配置仍挂在该分类下");
+            Check(after.Categories[1].Index == firstIndex, "编号不随顺序变化");
+
+            form.Close();
+            Console.WriteLine();
+            Console.WriteLine("通过 " + passes + " 项，失败 " + fails + " 项");
+            try { Directory.Delete(tmp, true); } catch { }
+            Environment.Exit(fails == 0 ? 0 : 1);
+        }
+    }
+}
