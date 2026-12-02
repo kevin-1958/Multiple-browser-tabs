@@ -126,7 +126,8 @@ namespace MultiBrowser
         public static void StrokeRound(Graphics g, Rectangle r, int radius, Color c, float w)
         {
             if (r.Width <= 0 || r.Height <= 0) return;
-            Rectangle rr = new Rectangle(r.X, r.Y, Math.Max(1, r.Width - 1), Math.Max(1, r.Height - 1));
+            // 内缩 1px：描边不压在控件边界上，右边和下边不会被窗口裁掉
+            Rectangle rr = new Rectangle(r.X + 1, r.Y + 1, Math.Max(1, r.Width - 2), Math.Max(1, r.Height - 2));
             using (GraphicsPath p = Round(rr, radius))
             using (Pen pen = new Pen(c, w))
             {

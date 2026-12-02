@@ -101,11 +101,27 @@ namespace MultiBrowser
                     break;
             }
 
-            // 用 0.5px 内缩的浮点路径：圆角不会被控件边界裁掉（之前右下角会缺角）
+            // 边框用“两次填充”画（外圈填充描边色、内圈填充底色），
+            // 不用 Pen 描边：线条不会压在控件边界上被窗口裁掉，四角也不会缺
             int radius = Theme.S(Radius);
-            RectangleF rf = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-            if (bg.A > 0) Theme.FillRoundF(g, rf, radius, bg);
-            if (bd.A > 0) Theme.StrokeRoundF(g, rf, radius, bd, 1f);
+            int border = Theme.S(1);
+            if (border < 1) border = 1;
+            if (bd.A > 0)
+            {
+                Theme.FillRoundF(g, new RectangleF(0f, 0f, Width, Height), radius, bd);
+                int w2 = Width - border * 2;
+                int h2 = Height - border * 2;
+                if (w2 > 2 && h2 > 2)
+                {
+                    float r2 = radius - border;
+                    if (r2 < 1f) r2 = 1f;
+                    Theme.FillRoundF(g, new RectangleF(border, border, w2, h2), r2, bg);
+                }
+            }
+            else if (bg.A > 0)
+            {
+                Theme.FillRoundF(g, new RectangleF(0f, 0f, Width, Height), radius, bg);
+            }
 
             Theme.Draw(g, Text, Font, fg, r, Theme.CenterMid);
         }
