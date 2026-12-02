@@ -484,8 +484,7 @@ namespace MultiBrowser
             if (cat == null) return;
             SelectCategory(cat.Index);
 
-            ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Font = Theme.Base;
+            ContextMenuStrip menu = UiMenu.Create(false);
 
             int pos = data.Categories.IndexOf(cat);
             ToolStripMenuItem up = new ToolStripMenuItem(Lang.T("上移"));
@@ -534,8 +533,7 @@ namespace MultiBrowser
             ProfileConfig cfg = tile.Config;
             SelectConfig(cfg.Seq, false);
 
-            ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Font = Theme.Base;
+            ContextMenuStrip menu = UiMenu.Create(false);
 
             ToolStripMenuItem run = new ToolStripMenuItem(Lang.T("启动浏览器"));
             run.Click += delegate { LaunchSelected(); };
@@ -675,8 +673,7 @@ namespace MultiBrowser
         /// <summary>分类下拉菜单：跳转 + 调整顺序 + 重命名/删除</summary>
         internal ContextMenuStrip BuildCategoryMenu()
         {
-            ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Font = Theme.Base;
+            ContextMenuStrip menu = UiMenu.Create(true);
 
             for (int i = 0; i < data.Categories.Count; i++)
             {
@@ -1086,8 +1083,7 @@ namespace MultiBrowser
 
         private void ShowSettingsMenu()
         {
-            ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Font = Theme.Base;
+            ContextMenuStrip menu = UiMenu.Create(false);
 
             // 语言切换（语言名本身不翻译）
             ToolStripMenuItem lang = new ToolStripMenuItem(Lang.IsEnglish ? "中文 (Chinese)" : "English");

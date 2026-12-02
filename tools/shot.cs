@@ -144,17 +144,33 @@ namespace MultiBrowser
             Shot(ad, Path.Combine(outDir, "dialog-args.png"));
             ad.Close();
 
+            // 样式化的普通右键菜单（模拟配置卡片菜单）
+            ContextMenuStrip demoMenu = UiMenu.Create(false);
+            demoMenu.Items.Add(new ToolStripMenuItem("启动浏览器"));
+            demoMenu.Items.Add(new ToolStripMenuItem("关闭该配置的浏览器"));
+            demoMenu.Items.Add(new ToolStripSeparator());
+            demoMenu.Items.Add(new ToolStripMenuItem("重命名"));
+            demoMenu.Items.Add(new ToolStripMenuItem("启动参数…"));
+            demoMenu.Items.Add(new ToolStripMenuItem("打开数据目录"));
+            demoMenu.Items.Add(new ToolStripMenuItem("复制启动命令"));
+            demoMenu.Items.Add(new ToolStripSeparator());
+            demoMenu.Items.Add(new ToolStripMenuItem("删除配置"));
+            demoMenu.Show(new Point(200, 200));
+            Pump();
+            using (Bitmap mb = new Bitmap(demoMenu.Width, demoMenu.Height))
+            {
+                demoMenu.DrawToBitmap(mb, new Rectangle(0, 0, demoMenu.Width, demoMenu.Height));
+                mb.Save(Path.Combine(outDir, "menu-styled.png"), ImageFormat.Png);
+            }
+            demoMenu.Close();
+            demoMenu.Dispose();
+
             UninstallDialog ud = new UninstallDialog();
             ud.Show();
             Pump();
             Shot(ud, Path.Combine(outDir, "dialog-uninstall.png"));
             ud.Close();
 
-            HelpDialog hd = new HelpDialog();
-            hd.Show();
-            Pump();
-            Shot(hd, Path.Combine(outDir, "dialog-help.png"));
-            hd.Close();
 
             // 最小尺寸
             MainForm f4 = new MainForm();

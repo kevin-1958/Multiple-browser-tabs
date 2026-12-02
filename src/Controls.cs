@@ -101,9 +101,11 @@ namespace MultiBrowser
                     break;
             }
 
+            // 用 0.5px 内缩的浮点路径：圆角不会被控件边界裁掉（之前右下角会缺角）
             int radius = Theme.S(Radius);
-            if (bg.A > 0) Theme.FillRound(g, r, radius, bg);
-            if (bd.A > 0) Theme.StrokeRound(g, r, radius, bd, 1f);
+            RectangleF rf = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
+            if (bg.A > 0) Theme.FillRoundF(g, rf, radius, bg);
+            if (bd.A > 0) Theme.StrokeRoundF(g, rf, radius, bd, 1f);
 
             Theme.Draw(g, Text, Font, fg, r, Theme.CenterMid);
         }

@@ -77,6 +77,42 @@ namespace MultiBrowser
             return p;
         }
 
+        public static GraphicsPath RoundF(RectangleF r, float radius)
+        {
+            GraphicsPath p = new GraphicsPath();
+            if (r.Width <= 0 || r.Height <= 0) { p.AddRectangle(r); return p; }
+            float d = radius * 2;
+            if (d > r.Width) d = r.Width;
+            if (d > r.Height) d = r.Height;
+            if (d <= 1) { p.AddRectangle(r); return p; }
+            p.AddArc(r.X, r.Y, d, d, 180, 90);
+            p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure();
+            return p;
+        }
+
+        /// <summary>浮点矩形填充：边缘不被控件边界裁掉，圆角才完整</summary>
+        public static void FillRoundF(Graphics g, RectangleF r, float radius, Color c)
+        {
+            if (r.Width <= 0 || r.Height <= 0) return;
+            using (GraphicsPath p = RoundF(r, radius))
+            using (SolidBrush b = new SolidBrush(c))
+            {
+                g.FillPath(b, p);
+            }
+        }
+
+        public static void StrokeRoundF(Graphics g, RectangleF r, float radius, Color c, float w)
+        {
+            if (r.Width <= 0 || r.Height <= 0) return;
+            using (GraphicsPath p = RoundF(r, radius))
+            using (Pen pen = new Pen(c, w))
+            {
+                g.DrawPath(pen, p);
+            }
+        }
         public static void FillRound(Graphics g, Rectangle r, int radius, Color c)
         {
             if (r.Width <= 0 || r.Height <= 0) return;

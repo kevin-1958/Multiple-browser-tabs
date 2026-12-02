@@ -191,52 +191,88 @@ namespace MultiBrowser
         }
     }
 
-    /// <summary>帮助说明</summary>
+    /// <summary>浅色圆角卡片，用来装帮助正文</summary>
+    internal class SoftCard : Panel
+    {
+        public SoftCard()
+        {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            BackColor = Color.White;
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(BackColor);
+            Rectangle r = new Rectangle(0, 0, Width - 1, Height - 1);
+            Theme.FillRound(g, r, Theme.S(12), Color.FromArgb(248, 250, 253));
+            Theme.StrokeRound(g, r, Theme.S(12), Theme.Border, 1f);
+        }
+    }
+
+    /// <summary>帮助说明（用真实控件排版，避免 RichEdit 的样式怪问题）</summary>
     internal class HelpDialog : Form
     {
+        private readonly Panel scroll;
+        private readonly FlowLayoutPanel flow;
+        private readonly SoftCard card;
+        private bool built;
+
         public HelpDialog()
         {
             Text = Lang.T("帮助 - 多开浏览器配置管理器");
-            FormBorderStyle = FormBorderStyle.Sizable;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             BackColor = Color.White;
             Font = Theme.Base;
-            ClientSize = new Size(Theme.S(720), Theme.S(560));
-            MinimumSize = new Size(Theme.S(560), Theme.S(400));
+            ClientSize = new Size(Theme.S(760), Theme.S(620));
 
             Label t = new Label();
             t.Text = Lang.T("怎么用这个程序");
-            t.Font = Theme.H2;
+            t.Font = new Font("Microsoft YaHei UI", 16F, FontStyle.Bold);
             t.ForeColor = Theme.Text;
-            t.SetBounds(Theme.S(24), Theme.S(16), Theme.S(600), Theme.S(28));
+            t.SetBounds(Theme.S(28), Theme.S(18), Theme.S(560), Theme.S(32));
 
-            TextBox body = new TextBox();
-            body.Multiline = true;
-            body.ReadOnly = true;
-            body.ScrollBars = ScrollBars.Vertical;
-            body.BorderStyle = BorderStyle.FixedSingle;
-            body.BackColor = Color.FromArgb(250, 251, 254);
-            body.Font = new Font("Microsoft YaHei UI", 9.5F);
-            body.Text = Lang.IsEnglish ? HelpTextEn() : HelpTextZh();
-            body.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            body.SetBounds(Theme.S(24), Theme.S(52), ClientSize.Width - Theme.S(48), ClientSize.Height - Theme.S(118));
+            Label sub = new Label();
+            sub.Text = Lang.T("界面说明 · 三步上手 · 编号规则 · 右键功能 · 快捷键 · 数据备份");
+            sub.Font = Theme.Small;
+            sub.ForeColor = Theme.Muted;
+            sub.SetBounds(Theme.S(30), Theme.S(52), Theme.S(620), Theme.S(20));
 
-            FlatButton close = new FlatButton();
-            close.Text = Lang.T("关闭");
-            close.Style = BtnStyle.Primary;
-            close.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            close.SetBounds(ClientSize.Width - Theme.S(24) - Theme.S(96),
-                            ClientSize.Height - Theme.S(24) - Theme.S(38), Theme.S(96), Theme.S(38));
-            close.Click += delegate { Close(); };
+            Panel line = new Panel();
+            line.BackColor = Theme.Border;
+            line.SetBounds(Theme.S(28), Theme.S(78), ClientSize.Width - Theme.S(56), 1);
+
+            card = new SoftCard();
+            card.SetBounds(Theme.S(28), Theme.S(92), ClientSize.Width - Theme.S(56), ClientSize.Height - Theme.S(158));
+
+            scroll = new Panel();
+            scroll.BackColor = Color.FromArgb(248, 250, 253);
+            scroll.AutoScroll = true;
+            scroll.SetBounds(Theme.S(1), Theme.S(1), card.Width - 2, card.Height - 2);
+            scroll.Resize += delegate { Relayout(); };
+            card.Controls.Add(scroll);
+
+            flow = new FlowLayoutPanel();
+            flow.FlowDirection = FlowDirection.TopDown;
+            flow.WrapContents = false;
+            flow.AutoSize = true;
+            flow.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            flow.BackColor = Color.FromArgb(248, 250, 253);
+            flow.Location = new Point(Theme.S(16), Theme.S(12));
+            scroll.Controls.Add(flow);
+
+            BuildContent();
 
             FlatButton folder = new FlatButton();
             folder.Text = Lang.T("打开数据目录");
             folder.Style = BtnStyle.Outline;
-            folder.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
-            folder.SetBounds(Theme.S(24), ClientSize.Height - Theme.S(24) - Theme.S(38), Theme.S(120), Theme.S(38));
+            folder.SetBounds(Theme.S(28), ClientSize.Height - Theme.S(24) - Theme.S(38), Theme.S(120), Theme.S(38));
             folder.Click += delegate
             {
                 try
@@ -247,104 +283,153 @@ namespace MultiBrowser
                 catch { }
             };
 
+            FlatButton close = new FlatButton();
+            close.Text = Lang.T("关闭");
+            close.Style = BtnStyle.Primary;
+            close.SetBounds(ClientSize.Width - Theme.S(28) - Theme.S(96),
+                            ClientSize.Height - Theme.S(24) - Theme.S(38), Theme.S(96), Theme.S(38));
+            close.Click += delegate { Close(); };
+
             Controls.Add(t);
-            Controls.Add(body);
+            Controls.Add(sub);
+            Controls.Add(line);
+            Controls.Add(card);
             Controls.Add(folder);
             Controls.Add(close);
             AcceptButton = close;
             CancelButton = close;
-            body.Select(0, 0);
         }
 
-        private static string HelpTextZh()
+        private void BuildContent()
         {
-            StringBuilder sb = new StringBuilder();
-            sb.AppendLine("【这是什么】");
-            sb.AppendLine("给每个账号一个独立的浏览器环境。每个配置对应一个独立的数据目录，");
-            sb.AppendLine("程序用 --user-data-dir 参数启动浏览器，账号之间互不影响。");
-            sb.AppendLine();
-            sb.AppendLine("【界面说明】");
-            sb.AppendLine("· 顶部：分类标签 + 「分类 ▾」下拉（跳转 / 上移下移 / 重命名 / 删除）");
-            sb.AppendLine("· 中部：头像卡片 = 一个配置；双击卡片直接启动浏览器");
-            sb.AppendLine("· 详情卡：显示编号、数据目录、完整启动命令，可一键打开目录 / 复制命令 / 启动");
-            sb.AppendLine("· 底部：卸载程序、选择浏览器、导入、导出、帮助（?）");
-            sb.AppendLine();
-            sb.AppendLine("【三步上手】");
-            sb.AppendLine("1. 点底部「选择浏览器」，选中 Edge / Chrome / Firefox");
-            sb.AppendLine("2. 点「＋ 新建分类」，输入分类名 → 确定");
-            sb.AppendLine("3. 点「＋ 新建配置」，输入配置名 → 确定，然后双击头像启动");
-            sb.AppendLine();
-            sb.AppendLine("【编号规则】");
-            sb.AppendLine("分类 01-99，配置 001-999；编号 = 分类号 × 1000 + 序号（五位）");
-            sb.AppendLine("例如：第 1 个分类下第 1 个配置 = 01001，第 2 个分类下第 1 个 = 02001");
-            sb.AppendLine("数据目录 = 数据根目录\\编号");
-            sb.AppendLine();
-            sb.AppendLine("【右键功能】");
-            sb.AppendLine("头像卡片：启动 / 关闭该配置的浏览器 / 重命名 / 启动参数… / 打开数据目录 /");
-            sb.AppendLine("          复制启动命令 / 删除配置（可选是否连数据一起删）");
-            sb.AppendLine("分类标签：上移 / 下移 / 重命名 / 删除");
-            sb.AppendLine();
-            sb.AppendLine("【快捷键】");
-            sb.AppendLine("Enter = 启动选中配置    Ctrl+N = 新建配置    Ctrl+Shift+N = 新建分类");
-            sb.AppendLine("鼠标滚轮：分类行 / 配置行可横向滚动");
-            sb.AppendLine();
-            sb.AppendLine("【数据与备份】");
-            sb.AppendLine("配置清单：%AppData%\\MultiBrowser\\data.json");
-            sb.AppendLine("浏览器数据：默认 %LocalAppData%\\MultiBrowser\\Profiles\\<编号>");
-            sb.AppendLine("「卸载程序」里可以把配置和浏览器数据备份到指定目录，再决定是否删除本机数据。");
-            sb.AppendLine("也可以随时用「导出」生成 JSON 备份。");
-            sb.AppendLine();
-            sb.AppendLine("【常见问题】");
-            sb.AppendLine("· 启动时弹 UAC？程序需要写数据目录，点「是」即可。");
-            sb.AppendLine("· 提示「该配置正在运行」？说明这个配置的浏览器还开着，可选择先关掉再启动。");
-            sb.AppendLine("· 启动后浏览器不是独立实例？确认选中的浏览器没被系统策略强制复用同一 profile。");
-            sb.AppendLine("· 换电脑：复制 data.json + 各配置的数据目录，或直接用「导出 / 导入」。");
-            return sb.ToString();
+            flow.SuspendLayout();
+            flow.Controls.Clear();
+            string[] items = Lang.IsEnglish ? HelpEn() : HelpZh();
+            for (int i = 0; i < items.Length; i++)
+            {
+                string line = items[i];
+                if (string.IsNullOrEmpty(line)) continue;
+                char kind = line[0];
+                Label lb = new Label();
+                lb.AutoSize = false;
+                lb.UseMnemonic = false;
+                lb.BackColor = Color.FromArgb(248, 250, 253);
+                if (kind == 'H')
+                {
+                    lb.Font = new Font("Microsoft YaHei UI", 11.5F, FontStyle.Bold);
+                    lb.ForeColor = Color.FromArgb(46, 74, 170);
+                    lb.Margin = new Padding(0, Theme.S(16), 0, Theme.S(6));
+                    lb.Text = line.Substring(2);
+                }
+                else if (kind == 'B')
+                {
+                    lb.Font = new Font("Microsoft YaHei UI", 9.5F);
+                    lb.ForeColor = Color.FromArgb(68, 76, 94);
+                    lb.Margin = new Padding(0, 0, 0, Theme.S(4));
+                    lb.Text = line.Substring(2);
+                }
+                else
+                {
+                    lb.Font = new Font("Microsoft YaHei UI", 9.5F);
+                    lb.ForeColor = Color.FromArgb(68, 76, 94);
+                    lb.Margin = new Padding(Theme.S(14), 0, 0, Theme.S(3));
+                    lb.Text = "· " + line.Substring(2);
+                }
+                flow.Controls.Add(lb);
+            }
+            flow.ResumeLayout();
+            built = true;
+            Relayout();
         }
 
-        private static string HelpTextEn()
+        private void Relayout()
         {
-            StringBuilder sb = new StringBuilder();
-            sb.AppendLine("[What it is]");
-            sb.AppendLine("Each account gets its own browser environment. Every profile maps to its own");
-            sb.AppendLine("data folder and the browser is launched with --user-data-dir, fully isolated.");
-            sb.AppendLine();
-            sb.AppendLine("[UI]");
-            sb.AppendLine("- Top: category chips + \"Categories\" drop-down (jump / move / rename / delete)");
-            sb.AppendLine("- Middle: avatar cards = profiles; double-click a card to launch");
-            sb.AppendLine("- Detail card: number, data folder, full launch command; open / copy / launch");
-            sb.AppendLine("- Bottom: uninstall, choose browser, import, export, help (?)");
-            sb.AppendLine();
-            sb.AppendLine("[Three steps]");
-            sb.AppendLine("1. Click \"Choose browser\" and pick Edge / Chrome / Firefox");
-            sb.AppendLine("2. Click \"New category\", type a name, confirm");
-            sb.AppendLine("3. Click \"New profile\", type a name, confirm, then double-click the avatar");
-            sb.AppendLine();
-            sb.AppendLine("[Numbering]");
-            sb.AppendLine("Categories 01-99, profiles 001-999; number = category * 1000 + sequence (5 digits)");
-            sb.AppendLine("e.g. 1st profile of category 1 = 01001; 1st profile of category 2 = 02001");
-            sb.AppendLine("Data folder = data root \\ number");
-            sb.AppendLine();
-            sb.AppendLine("[Right-click]");
-            sb.AppendLine("Avatar: launch / close this profile's browser / rename / launch args / open folder /");
-            sb.AppendLine("        copy launch command / delete profile (optionally with its data)");
-            sb.AppendLine("Category chip: move up / move down / rename / delete");
-            sb.AppendLine();
-            sb.AppendLine("[Shortcuts]");
-            sb.AppendLine("Enter = launch selected   Ctrl+N = new profile   Ctrl+Shift+N = new category");
-            sb.AppendLine("Mouse wheel scrolls the category row and the profile row");
-            sb.AppendLine();
-            sb.AppendLine("[Data & backup]");
-            sb.AppendLine("Profile list: %AppData%\\MultiBrowser\\data.json");
-            sb.AppendLine("Browser data: %LocalAppData%\\MultiBrowser\\Profiles\\<number> by default");
-            sb.AppendLine("\"Uninstall\" can back everything up to a folder before removing the program.");
-            sb.AppendLine("\"Export\" also creates a JSON backup at any time.");
-            sb.AppendLine();
-            sb.AppendLine("[FAQ]");
-            sb.AppendLine("- UAC prompt on start: the app needs to write its data folder, click Yes.");
-            sb.AppendLine("- \"This profile is running\": close it first, or switch to that window.");
-            sb.AppendLine("- Moving to another PC: copy data.json + profile folders, or use Export / Import.");
-            return sb.ToString();
+            if (!built || scroll.ClientSize.Width <= 0) return;
+            int w = scroll.ClientSize.Width - Theme.S(34);
+            if (w < Theme.S(200)) return;
+            for (int i = 0; i < flow.Controls.Count; i++)
+            {
+                Label lb = flow.Controls[i] as Label;
+                if (lb == null) continue;
+                int avail = w - lb.Margin.Left - lb.Margin.Right;
+                Size sz = TextRenderer.MeasureText(lb.Text, lb.Font, new Size(avail, int.MaxValue),
+                                                   TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix);
+                lb.Width = avail;
+                lb.Height = Math.Max(sz.Height, lb.Font.Height) + Theme.S(2);
+            }
+        }
+        private static string[] HelpZh()
+        {
+            return new string[]
+            {
+                "H|这是什么",
+                "B|给每个账号一个独立的浏览器环境。每个配置对应一个独立的数据目录，程序用 --user-data-dir 启动浏览器，账号之间互不影响。",
+                "H|界面说明",
+                "L|顶部：分类标签 + 「分类 ▾」下拉（跳转 / 上移下移 / 重命名 / 删除）",
+                "L|中部：头像卡片 = 一个配置，双击卡片直接启动浏览器",
+                "L|详情卡：显示编号、数据目录、完整启动命令，可打开目录 / 复制命令 / 启动",
+                "L|底部：卸载程序、选择浏览器、导入、导出、帮助（?）",
+                "H|三步上手",
+                "L|1. 点底部「选择浏览器」，选中 Edge / Chrome / Firefox",
+                "L|2. 点「＋ 新建分类」，输入分类名 → 确定",
+                "L|3. 点「＋ 新建配置」，输入配置名 → 确定，然后双击头像启动",
+                "H|编号规则",
+                "B|分类 01-99，配置 001-999；编号 = 分类号 × 1000 + 序号（五位）。",
+                "B|例如：第 1 个分类下第 1 个配置 = 01001，第 2 个分类下第 1 个 = 02001。",
+                "B|数据目录 = 数据根目录\\编号。",
+                "H|右键功能",
+                "L|头像卡片：启动 / 关闭该配置的浏览器 / 重命名 / 启动参数… / 打开数据目录 / 复制启动命令 / 删除配置",
+                "L|分类标签：上移 / 下移 / 重命名 / 删除",
+                "H|快捷键",
+                "L|Enter = 启动选中配置　　Ctrl+N = 新建配置　　Ctrl+Shift+N = 新建分类",
+                "L|鼠标滚轮：分类行 / 配置行可横向滚动",
+                "H|数据与备份",
+                "L|配置清单：%AppData%\\MultiBrowser\\data.json",
+                "L|浏览器数据：默认 %LocalAppData%\\MultiBrowser\\Profiles\\<编号>",
+                "L|「卸载程序」里可以把配置和浏览器数据备份到指定目录，再决定是否删除本机数据",
+                "L|也可以随时用「导出」生成 JSON 备份",
+                "H|常见问题",
+                "L|启动时弹 UAC？程序需要写数据目录，点「是」即可",
+                "L|提示「该配置正在运行」？说明这个配置的浏览器还开着，可选择先关掉再启动",
+                "L|换电脑：复制 data.json + 各配置的数据目录，或直接用「导出 / 导入」"
+            };
+        }
+
+        private static string[] HelpEn()
+        {
+            return new string[]
+            {
+                "H|What it is",
+                "B|Each account gets its own browser environment. Every profile maps to an isolated data folder and the browser is launched with --user-data-dir.",
+                "H|The window",
+                "L|Top: category chips + \"Categories\" drop-down (jump / move / rename / delete)",
+                "L|Middle: avatar cards = profiles; double-click a card to launch",
+                "L|Detail card: number, data folder, full launch command; open / copy / launch",
+                "L|Bottom: uninstall, choose browser, import, export, help (?)",
+                "H|Three steps",
+                "L|1. Click \"Choose browser\" and pick Edge / Chrome / Firefox",
+                "L|2. Click \"New category\", type a name, confirm",
+                "L|3. Click \"New profile\", type a name, confirm, double-click the avatar",
+                "H|Numbering",
+                "B|Categories 01-99, profiles 001-999; number = category * 1000 + sequence (5 digits).",
+                "B|e.g. 1st profile of category 1 = 01001; 1st profile of category 2 = 02001.",
+                "B|Data folder = data root \\ number.",
+                "H|Right-click",
+                "L|Avatar: launch / close this profile's browser / rename / launch args / open folder / copy command / delete profile",
+                "L|Category chip: move up / move down / rename / delete",
+                "H|Shortcuts",
+                "L|Enter = launch selected    Ctrl+N = new profile    Ctrl+Shift+N = new category",
+                "L|Mouse wheel scrolls the category row and the profile row",
+                "H|Data & backup",
+                "L|Profile list: %AppData%\\MultiBrowser\\data.json",
+                "L|Browser data: %LocalAppData%\\MultiBrowser\\Profiles\\<number> by default",
+                "L|\"Uninstall\" can back everything up to a folder before removing the program",
+                "L|\"Export\" creates a JSON backup at any time",
+                "H|FAQ",
+                "L|UAC prompt on start? The app writes its data folder — click Yes",
+                "L|\"This profile is running\"? That profile's browser is open; close it first or switch to it",
+                "L|Moving to another PC: copy data.json + profile folders, or use Export / Import"
+            };
         }
     }
 }
