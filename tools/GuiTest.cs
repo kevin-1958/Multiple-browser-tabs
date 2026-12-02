@@ -31,6 +31,12 @@ namespace MultiBrowser
             mi.Invoke(form, args);
         }
 
+        private static object Call1(string name, object a1)
+        {
+            MethodInfo mi = typeof(MainForm).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance);
+            return mi.Invoke(form, new object[] { a1 });
+        }
+
         private static object CallRet(string name)
         {
             MethodInfo mi = typeof(MainForm).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance);
@@ -167,6 +173,22 @@ namespace MultiBrowser
                   after.Categories[1].Index == firstIndex, "顺序已交换并落盘");
             Check(after.Categories[1].Configs.Count == firstConfigs, "下移后配置仍挂在该分类下");
             Check(after.Categories[1].Index == firstIndex, "编号不随顺序变化");
+
+            // 中英文切换（重建界面）
+            threw = false;
+            try { Call1("SetLanguage", Lang.English); }
+            catch (Exception ex) { threw = true; Console.WriteLine("   异常: " + ex.GetType().Name + " " + ex.Message); }
+            Check(!threw, "切换英文不抛异常");
+            Check(form.Text.IndexOf("Multi-Browser") >= 0, "窗口标题已切换为英文: " + form.Text);
+            FlatButton addBtn = (FlatButton)Field("btnAddCat");
+            Check(addBtn != null && addBtn.Text.IndexOf("New category") >= 0, "按钮文字已切换: " + (addBtn == null ? "" : addBtn.Text));
+
+            threw = false;
+            try { Call1("SetLanguage", Lang.Chinese); }
+            catch (Exception ex) { threw = true; Console.WriteLine("   异常: " + ex.GetType().Name + " " + ex.Message); }
+            Check(!threw, "切回中文不抛异常");
+            Check(form.Text.IndexOf("多开浏览器") >= 0, "窗口标题已切回中文");
+            Check(Store.Load().Language == Lang.Chinese, "语言选择已保存");
 
             form.Close();
             Console.WriteLine();

@@ -97,6 +97,10 @@ namespace MultiBrowser
         [DataMember(Order = 6)]
         public bool KillAllBeforeLaunch = false;
 
+        /// <summary>界面语言：zh / en</summary>
+        [DataMember(Order = 7)]
+        public string Language = "zh";
+
         public Category Find(int index)
         {
             for (int i = 0; i < Categories.Count; i++)

@@ -321,7 +321,7 @@ namespace MultiBrowser
             if (cw <= ClientSize.Width) return;
 
             // 底部提示：这一行可以用鼠标滚轮横向滚动（只在内容超出时显示）
-            string hint = "↔ 滚轮可横向滚动";
+            string hint = Lang.T("↔ 滚轮可横向滚动");
             int hintW = TextRenderer.MeasureText(g, hint, Theme.Tiny).Width;
             int trackW = ClientSize.Width - hintW - Theme.S(14);
             bool showHint = true;
@@ -478,7 +478,7 @@ namespace MultiBrowser
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             BackColor = Theme.Surface;
             Cursor = Cursors.Hand;
-            BrowserName = "未选择";
+            BrowserName = Lang.T("未选择");
             BrowserVersion = "";
             Size = new Size(Theme.S(300), Theme.S(48));
         }
@@ -510,9 +510,9 @@ namespace MultiBrowser
             Theme.Draw(g, letter, Theme.Bold, c, new Rectangle(x, y, d, d), Theme.CenterMid);
 
             Rectangle t1 = new Rectangle(x + d + Theme.S(10), Theme.S(6), Width - (x + d + Theme.S(18)), Theme.S(20));
-            Theme.Draw(g, "选择浏览器", Theme.NameFont, Theme.Text, t1, Theme.LeftMid);
+            Theme.Draw(g, Lang.T("选择浏览器"), Theme.NameFont, Theme.Text, t1, Theme.LeftMid);
 
-            string sub = string.IsNullOrEmpty(BrowserVersion) ? ("默认：" + n) : ("默认：" + n + "  " + BrowserVersion);
+            string sub = string.IsNullOrEmpty(BrowserVersion) ? (Lang.T("默认：") + n) : (Lang.T("默认：") + n + "  " + BrowserVersion);
             Rectangle t2 = new Rectangle(x + d + Theme.S(10), Theme.S(25), Width - (x + d + Theme.S(18)), Theme.S(16));
             Theme.Draw(g, sub, Theme.Tiny, Theme.Muted, t2, Theme.LeftMid);
         }
@@ -587,18 +587,18 @@ namespace MultiBrowser
             NumberText = "";
 
             BtnLaunch = new FlatButton();
-            BtnLaunch.Text = "启动浏览器";
+            BtnLaunch.Text = Lang.T("启动浏览器");
             BtnLaunch.Style = BtnStyle.Primary;
             BtnLaunch.BackColor = Theme.Soft;
             BtnLaunch.Font = Theme.Bold;
 
             BtnFolder = new FlatButton();
-            BtnFolder.Text = "打开目录";
+            BtnFolder.Text = Lang.T("打开目录");
             BtnFolder.Style = BtnStyle.Outline;
             BtnFolder.BackColor = Theme.Soft;
 
             BtnCopy = new FlatButton();
-            BtnCopy.Text = "复制命令";
+            BtnCopy.Text = Lang.T("复制命令");
             BtnCopy.Style = BtnStyle.Outline;
             BtnCopy.BackColor = Theme.Soft;
 
@@ -630,12 +630,12 @@ namespace MultiBrowser
             if (Config == null)
             {
                 Rectangle hint = new Rectangle(0, Height / 2 - Theme.S(34), Width, Theme.S(22));
-                Theme.Draw(g, "还没有选择配置", Theme.H2, Color.FromArgb(178, 185, 198), hint, Theme.CenterMid);
+                Theme.Draw(g, Lang.T("还没有选择配置"), Theme.H2, Color.FromArgb(178, 185, 198), hint, Theme.CenterMid);
                 Rectangle hint2 = new Rectangle(0, Height / 2 - Theme.S(6), Width, Theme.S(20));
-                Theme.Draw(g, "点击上方「新建配置」创建独立的浏览器环境，双击头像即可启动",
+                Theme.Draw(g, Lang.T("点击上方「新建配置」创建独立的浏览器环境，双击头像即可启动"),
                            Theme.Small, Theme.Faint, hint2, Theme.CenterMid);
 
-                string[] steps = new string[] { "① 选择浏览器", "② 新建分类", "③ 新建配置", "④ 双击头像启动" };
+                string[] steps = new string[] { Lang.T("① 选择浏览器"), Lang.T("② 新建分类"), Lang.T("③ 新建配置"), Lang.T("④ 双击头像启动") };
                 int gap = Theme.S(8);
                 int[] ws = new int[steps.Length];
                 int total = 0;
@@ -680,7 +680,7 @@ namespace MultiBrowser
 
             int namePxW = TextRenderer.MeasureText(g, Config.Name, Theme.H2).Width;
             int badgeX = textX + namePxW + Theme.S(12);
-            string badge = "编号 " + NumberText;
+            string badge = Lang.T("编号 ") + NumberText;
             int badgeW = TextRenderer.MeasureText(g, badge, Theme.Tiny).Width + Theme.S(18);
             if (badgeX + badgeW < Width - Theme.S(24))
             {
@@ -692,12 +692,12 @@ namespace MultiBrowser
 
             int rowY = padY + d + Theme.S(16);
             Rectangle lbl1 = new Rectangle(padX, rowY, Theme.S(56), Theme.S(18));
-            Theme.Draw(g, "数据目录", Theme.Tiny, Theme.Muted, lbl1, Theme.LeftMid);
+            Theme.Draw(g, Lang.T("数据目录"), Theme.Tiny, Theme.Muted, lbl1, Theme.LeftMid);
             Rectangle val1 = new Rectangle(padX + Theme.S(58), rowY, Width - padX * 2 - Theme.S(58), Theme.S(18));
             Theme.Draw(g, Config.Dir, Theme.Small, Theme.Text, val1, Theme.LeftMid);
 
             Rectangle lbl2 = new Rectangle(padX, rowY + Theme.S(24), Theme.S(56), Theme.S(18));
-            Theme.Draw(g, "启动命令", Theme.Tiny, Theme.Muted, lbl2, Theme.LeftMid);
+            Theme.Draw(g, Lang.T("启动命令"), Theme.Tiny, Theme.Muted, lbl2, Theme.LeftMid);
             Rectangle val2 = new Rectangle(padX + Theme.S(58), rowY + Theme.S(24),
                                            Width - padX * 2 - Theme.S(58), Theme.S(18));
             string exe = string.IsNullOrEmpty(BrowserPath) ? "chrome.exe" : BrowserPath;
@@ -707,7 +707,7 @@ namespace MultiBrowser
             int tipW = Width - padX * 2 - Theme.S(400);
             if (tipW < Theme.S(60)) tipW = Theme.S(60);
             Rectangle tip = new Rectangle(padX, Height - Theme.S(34), tipW, Theme.S(20));
-            Theme.Draw(g, "双击头像可直接启动 · 右键查看更多操作", Theme.Tiny, Theme.Faint, tip, Theme.LeftMid);
+            Theme.Draw(g, Lang.T("双击头像可直接启动 · 右键查看更多操作"), Theme.Tiny, Theme.Faint, tip, Theme.LeftMid);
         }
     }
 }

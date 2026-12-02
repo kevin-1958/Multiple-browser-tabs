@@ -63,8 +63,8 @@ namespace MultiBrowser
                 Application.ThreadException += delegate(object sender, ThreadExceptionEventArgs e)
                 {
                     SafeLog(e.Exception);
-                    Store.Log("未处理异常: " + e.Exception);
-                    MessageBox.Show("发生错误：" + e.Exception.Message, "多开浏览器配置管理器",
+                    Store.Log(Lang.T("未处理异常: ") + e.Exception);
+                    MessageBox.Show(Lang.T("发生错误：") + e.Exception.Message, Lang.T("多开浏览器配置管理器"),
                                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 };
                 AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e)
@@ -79,7 +79,7 @@ namespace MultiBrowser
                 SafeLog(ex);
                 try
                 {
-                    MessageBox.Show("程序启动失败：" + ex.Message, "多开浏览器配置管理器",
+                    MessageBox.Show(Lang.T("程序启动失败：") + ex.Message, Lang.T("多开浏览器配置管理器"),
                                     MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 catch { }

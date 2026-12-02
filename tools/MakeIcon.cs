@@ -27,41 +27,68 @@ internal static class MakeIcon
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Transparent);
 
-            using (GraphicsPath bg = Round(0, 0, s, s, s * 0.24f))
+            // 底：圆角方块 + 蓝紫渐变
+            using (GraphicsPath bg = Round(0, 0, s, s, s * 0.26f))
             using (LinearGradientBrush lb = new LinearGradientBrush(
                        new Point(0, 0), new Point(s, s),
-                       Color.FromArgb(255, 92, 132, 250), Color.FromArgb(255, 38, 78, 214)))
+                       Color.FromArgb(255, 105, 134, 255), Color.FromArgb(255, 46, 70, 200)))
             {
                 g.FillPath(lb, bg);
             }
 
-            using (GraphicsPath back = Round(s * 0.30f, s * 0.20f, s * 0.44f, s * 0.44f, s * 0.07f))
-            using (SolidBrush b = new SolidBrush(Color.FromArgb(120, 255, 255, 255)))
+            // 后面那张窗口（半透明，制造“多开”的层叠感）
+            using (GraphicsPath back = Round(s * 0.315f, s * 0.155f, s * 0.44f, s * 0.40f, s * 0.075f))
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(118, 255, 255, 255)))
             {
                 g.FillPath(b, back);
             }
 
-            using (GraphicsPath front = Round(s * 0.17f, s * 0.35f, s * 0.50f, s * 0.43f, s * 0.07f))
+            // 前面那张窗口
+            using (GraphicsPath front = Round(s * 0.145f, s * 0.335f, s * 0.50f, s * 0.44f, s * 0.075f))
             using (SolidBrush b = new SolidBrush(Color.White))
             {
                 g.FillPath(b, front);
             }
 
-            using (SolidBrush dot = new SolidBrush(Color.FromArgb(255, 62, 102, 228)))
+            // 标题栏三个点
+            using (SolidBrush dot = new SolidBrush(Color.FromArgb(255, 66, 104, 226)))
             {
-                float r = Math.Max(1f, s * 0.025f);
-                for (int i = 0; i < 3; i++)
+                float r = Math.Max(1f, s * 0.026f);
+                for (int k = 0; k < 3; k++)
                 {
-                    float cx = s * 0.255f + i * (s * 0.078f);
-                    float cy = s * 0.445f;
+                    float cx = s * 0.225f + k * (s * 0.079f);
+                    float cy = s * 0.428f;
                     g.FillEllipse(dot, cx - r, cy - r, r * 2, r * 2);
                 }
             }
 
-            float lw = Math.Max(1f, s * 0.02f);
-            using (Pen pen = new Pen(Color.FromArgb(70, 62, 102, 228), lw))
+            // 内容两条短线
+            using (SolidBrush line = new SolidBrush(Color.FromArgb(120, 86, 118, 225)))
             {
-                g.DrawLine(pen, s * 0.21f, s * 0.505f, s * 0.63f, s * 0.505f);
+                float h = Math.Max(1f, s * 0.035f);
+                g.FillRectangle(line, s * 0.235f, s * 0.535f, s * 0.32f, h);
+                g.FillRectangle(line, s * 0.235f, s * 0.635f, s * 0.20f, h);
+            }
+
+            // 右下角小徽章：代表“另一个账号”
+            float bd = s * 0.30f;
+            float bx = s * 0.60f;
+            float by = s * 0.60f;
+            using (SolidBrush ring = new SolidBrush(Color.White))
+            {
+                g.FillEllipse(ring, bx - s * 0.018f, by - s * 0.018f, bd + s * 0.036f, bd + s * 0.036f);
+            }
+            using (LinearGradientBrush badge = new LinearGradientBrush(
+                       new PointF(bx, by), new PointF(bx + bd, by + bd),
+                       Color.FromArgb(255, 46, 196, 168), Color.FromArgb(255, 12, 158, 150)))
+            {
+                g.FillEllipse(badge, bx, by, bd, bd);
+            }
+            using (SolidBrush head = new SolidBrush(Color.White))
+            {
+                float hr = bd * 0.17f;
+                g.FillEllipse(head, bx + bd * 0.5f - hr, by + bd * 0.24f, hr * 2, hr * 2);
+                g.FillEllipse(head, bx + bd * 0.5f - bd * 0.26f, by + bd * 0.52f, bd * 0.52f, bd * 0.42f);
             }
 
             using (MemoryStream ms = new MemoryStream())
@@ -71,7 +98,6 @@ internal static class MakeIcon
             }
         }
     }
-
     private static void Main(string[] args)
     {
         string root = args.Length > 0 ? args[0] : ".";

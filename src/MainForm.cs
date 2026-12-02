@@ -58,9 +58,9 @@ namespace MultiBrowser
             }
 
             Rectangle t = new Rectangle(Theme.S(4), Theme.S(70), Width - Theme.S(8), Theme.S(22));
-            Theme.Draw(g, "新建配置", Theme.NameFont, hover ? Theme.Accent : Theme.Muted, t, Theme.CenterMid);
+            Theme.Draw(g, Lang.T("新建配置"), Theme.NameFont, hover ? Theme.Accent : Theme.Muted, t, Theme.CenterMid);
             Rectangle t2 = new Rectangle(Theme.S(4), Theme.S(92), Width - Theme.S(8), Theme.S(18));
-            Theme.Draw(g, hover ? "点击添加" : "", Theme.Tiny, Theme.Faint, t2, Theme.CenterMid);
+            Theme.Draw(g, hover ? Lang.T("点击添加") : "", Theme.Tiny, Theme.Faint, t2, Theme.CenterMid);
         }
     }
 
@@ -90,7 +90,7 @@ namespace MultiBrowser
 
         public MainForm()
         {
-            Text = "多开浏览器配置管理器";
+            Text = Lang.T("多开浏览器配置管理器");
             Font = Theme.Base;
             AutoScaleMode = AutoScaleMode.None;
             StartPosition = FormStartPosition.CenterScreen;
@@ -102,6 +102,7 @@ namespace MultiBrowser
             KeyPreview = true;
 
             data = Store.Load();
+            Lang.Current = data.Language;
 
             BuildUi();
             LoadDataIntoUi();
@@ -109,6 +110,7 @@ namespace MultiBrowser
 
         private void BuildUi()
         {
+            Text = Lang.T("多开浏览器配置管理器");
             tips = new ToolTip();
             tips.AutoPopDelay = 15000;
 
@@ -119,7 +121,7 @@ namespace MultiBrowser
             Controls.Add(card);
 
             title = new Label();
-            title.Text = "多开浏览器配置管理器";
+            title.Text = Lang.T("多开浏览器配置管理器");
             title.Font = Theme.H1;
             title.ForeColor = Theme.Text;
             title.BackColor = Theme.Surface;
@@ -133,7 +135,7 @@ namespace MultiBrowser
             subtitle.AutoSize = false;
 
             btnAddCat = new FlatButton();
-            btnAddCat.Text = "＋ 新建分类";
+            btnAddCat.Text = Lang.T("＋ 新建分类");
             btnAddCat.Style = BtnStyle.Outline;
             btnAddCat.Font = Theme.Base;
             btnAddCat.Click += delegate { AddCategory(); };
@@ -143,17 +145,17 @@ namespace MultiBrowser
             catStrip.IndicatorSpace = Theme.S(16);
 
             btnCatMenu = new FlatButton();
-            btnCatMenu.Text = "分类 ▾";
+            btnCatMenu.Text = Lang.T("分类 ▾");
             btnCatMenu.Style = BtnStyle.Outline;
             btnCatMenu.Click += delegate { ShowCategoryMenu(); };
-            tips.SetToolTip(btnCatMenu, "展开分类列表，可跳转、调整顺序");
+            tips.SetToolTip(btnCatMenu, Lang.T("展开分类列表，可跳转、调整顺序"));
 
             btnSettings = new FlatButton();
             btnSettings.Text = "\uE713";
             btnSettings.Font = Theme.Glyph;
             btnSettings.Style = BtnStyle.Outline;
             btnSettings.Click += delegate { ShowSettingsMenu(); };
-            tips.SetToolTip(btnSettings, "更多设置");
+            tips.SetToolTip(btnSettings, Lang.T("更多设置"));
 
             cfgStrip = new HStrip();
             cfgStrip.ItemHeight = Theme.S(122);
@@ -166,24 +168,24 @@ namespace MultiBrowser
             divider.BackColor = Theme.Border;
 
             btnUninstall = new FlatButton();
-            btnUninstall.Text = "卸载";
+            btnUninstall.Text = Lang.T("卸载");
             btnUninstall.Style = BtnStyle.Danger;
             btnUninstall.Click += delegate { UninstallSelected(); };
-            tips.SetToolTip(btnUninstall, "删除选中配置及其浏览器数据目录");
+            tips.SetToolTip(btnUninstall, Lang.T("删除选中配置及其浏览器数据目录"));
 
             btnImport = new FlatButton();
-            btnImport.Text = "导入";
+            btnImport.Text = Lang.T("导入");
             btnImport.Style = BtnStyle.Outline;
             btnImport.Click += delegate { DoImport(); };
 
             btnExport = new FlatButton();
-            btnExport.Text = "导出";
+            btnExport.Text = Lang.T("导出");
             btnExport.Style = BtnStyle.Outline;
             btnExport.Click += delegate { DoExport(); };
 
             browserCard = new BrowserCard();
             browserCard.Click += delegate { ChooseBrowser(); };
-            tips.SetToolTip(browserCard, "点击选择用于多开的浏览器");
+            tips.SetToolTip(browserCard, Lang.T("点击选择用于多开的浏览器"));
 
             toast = new Toast();
 
@@ -294,7 +296,7 @@ namespace MultiBrowser
             {
                 Category c = new Category();
                 c.Index = 1;
-                c.Name = "分类-1";
+                c.Name = Lang.T("分类-1");
                 data.Categories.Add(c);
                 Store.Save(data);
             }
@@ -331,8 +333,8 @@ namespace MultiBrowser
 
         private void UpdateSubtitle()
         {
-            string mode = ProcessLaunch.IsElevated ? "管理员模式 · " : "";
-            subtitle.Text = string.Format("{0} 个分类 · {1} 个配置 · {2}环境目录 {3}",
+            string mode = ProcessLaunch.IsElevated ? Lang.T("管理员模式 · ") : "";
+            subtitle.Text = string.Format(Lang.T("{0} 个分类 · {1} 个配置 · {2}环境目录 {3}"),
                 data.Categories.Count, data.TotalConfigs(), mode, data.Root);
         }
 
@@ -340,7 +342,7 @@ namespace MultiBrowser
         {
             if (string.IsNullOrEmpty(data.BrowserPath) || !File.Exists(data.BrowserPath))
             {
-                browserCard.BrowserName = "未选择";
+                browserCard.BrowserName = Lang.T("未选择");
                 browserCard.BrowserVersion = "";
             }
             else
@@ -476,16 +478,16 @@ namespace MultiBrowser
             menu.Font = Theme.Base;
 
             int pos = data.Categories.IndexOf(cat);
-            ToolStripMenuItem up = new ToolStripMenuItem("上移");
+            ToolStripMenuItem up = new ToolStripMenuItem(Lang.T("上移"));
             up.Enabled = pos > 0;
             up.Click += delegate { MoveCategory(cat, -1); };
-            ToolStripMenuItem down = new ToolStripMenuItem("下移");
+            ToolStripMenuItem down = new ToolStripMenuItem(Lang.T("下移"));
             down.Enabled = pos >= 0 && pos < data.Categories.Count - 1;
             down.Click += delegate { MoveCategory(cat, 1); };
 
-            ToolStripMenuItem rename = new ToolStripMenuItem("重命名分类");
+            ToolStripMenuItem rename = new ToolStripMenuItem(Lang.T("重命名分类"));
             rename.Click += delegate { RenameCategory(cat); };
-            ToolStripMenuItem del = new ToolStripMenuItem("删除分类");
+            ToolStripMenuItem del = new ToolStripMenuItem(Lang.T("删除分类"));
             del.Click += delegate { DeleteCategory(cat); };
 
             menu.Items.Add(up);
@@ -525,19 +527,19 @@ namespace MultiBrowser
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.Font = Theme.Base;
 
-            ToolStripMenuItem run = new ToolStripMenuItem("启动浏览器");
+            ToolStripMenuItem run = new ToolStripMenuItem(Lang.T("启动浏览器"));
             run.Click += delegate { LaunchSelected(); };
-            ToolStripMenuItem close = new ToolStripMenuItem("关闭该配置的浏览器");
+            ToolStripMenuItem close = new ToolStripMenuItem(Lang.T("关闭该配置的浏览器"));
             close.Click += delegate { CloseProfileBrowser(cfg); };
-            ToolStripMenuItem rename = new ToolStripMenuItem("重命名");
+            ToolStripMenuItem rename = new ToolStripMenuItem(Lang.T("重命名"));
             rename.Click += delegate { RenameConfig(cat, cfg); };
-            ToolStripMenuItem args = new ToolStripMenuItem("启动参数…");
+            ToolStripMenuItem args = new ToolStripMenuItem(Lang.T("启动参数…"));
             args.Click += delegate { EditArgs(cfg); };
-            ToolStripMenuItem folder = new ToolStripMenuItem("打开数据目录");
+            ToolStripMenuItem folder = new ToolStripMenuItem(Lang.T("打开数据目录"));
             folder.Click += delegate { OpenFolder(cfg.Dir); };
-            ToolStripMenuItem copy = new ToolStripMenuItem("复制启动命令");
+            ToolStripMenuItem copy = new ToolStripMenuItem(Lang.T("复制启动命令"));
             copy.Click += delegate { CopySelectedCommand(); };
-            ToolStripMenuItem del = new ToolStripMenuItem("删除配置");
+            ToolStripMenuItem del = new ToolStripMenuItem(Lang.T("删除配置"));
             del.Click += delegate { DeleteConfig(cat, cfg, true); };
 
             menu.Items.Add(run);
@@ -566,7 +568,7 @@ namespace MultiBrowser
                 cfg.ExtraArgs = dlg.Args;
                 Store.Save(data);
                 UpdateDetail();
-                ShowToast(cfg.ExtraArgs.Length == 0 ? "已清空附加参数" : "已保存启动参数", false);
+                ShowToast(cfg.ExtraArgs.Length == 0 ? Lang.T("已清空附加参数") : Lang.T("已保存启动参数"), false);
             }
         }
 
@@ -596,12 +598,12 @@ namespace MultiBrowser
             int idx = data.NextIndex();
             if (idx == 0)
             {
-                ShowToast("分类已达上限（99 个），请先删除不需要的分类", true);
+                ShowToast(Lang.T("分类已达上限（99 个），请先删除不需要的分类"), true);
                 return;
             }
-            string def = "分类-" + idx.ToString("D2");
-            string hint = string.Format("分类最多 99 个，编号自动分配为 {0}；其下配置编号将以 {0} 开头。", idx.ToString("D2"));
-            using (NameDialog dlg = new NameDialog("新建分类", "新建分类", def, hint, "创建"))
+            string def = Lang.T("分类-") + idx.ToString("D2");
+            string hint = string.Format(Lang.T("分类最多 99 个，编号自动分配为 {0}；其下配置编号将以 {0} 开头。"), idx.ToString("D2"));
+            using (NameDialog dlg = new NameDialog(Lang.T("新建分类"), Lang.T("新建分类"), def, hint, Lang.T("创建")))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 Category c = new Category();
@@ -612,31 +614,28 @@ namespace MultiBrowser
                 selSeq = -1;
                 Store.Save(data);
                 RefreshAll();
-                ShowToast("已创建 " + c.Name + "（编号 " + idx.ToString("D2") + "）", false);
+                ShowToast(string.Format(Lang.T("已创建「{0}」（编号 {1}）"), c.Name, idx.ToString("D2")), false);
             }
         }
 
         private void RenameCategory(Category cat)
         {
-            using (NameDialog dlg = new NameDialog("重命名分类", "重命名分类", cat.Name,
-                       string.Format("分类编号 {0} 保持不变。", cat.Index.ToString("D2")), "保存"))
+            using (NameDialog dlg = new NameDialog(Lang.T("重命名分类"), Lang.T("重命名分类"), cat.Name,
+                       string.Format(Lang.T("分类编号 {0} 保持不变。"), cat.Index.ToString("D2")), Lang.T("保存")))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 cat.Name = dlg.Value;
                 Store.Save(data);
                 RefreshAll();
-                ShowToast("分类已重命名", false);
+                ShowToast(Lang.T("分类已重命名"), false);
             }
         }
 
         private void DeleteCategory(Category cat)
         {
             int n = cat.Configs.Count;
-            string msg = string.Format("删除分类「{0}」及其 {1} 个配置。\n\n" +
-                        "是：同时删除这 {1} 个配置的浏览器数据目录\n" +
-                        "否：只从列表中删除，保留数据目录\n" +
-                        "取消：返回", cat.Name, n);
-            DialogResult r = MessageBox.Show(this, msg, "删除分类", MessageBoxButtons.YesNoCancel,
+            string msg = string.Format(Lang.T("删除分类「{0}」及其 {1} 个配置。\n\n是：同时删除这 {1} 个配置的浏览器数据目录\n否：只从列表中删除，保留数据目录\n取消：返回"), cat.Name, n);
+            DialogResult r = MessageBox.Show(this, msg, Lang.T("删除分类"), MessageBoxButtons.YesNoCancel,
                                              MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
             if (r == DialogResult.Cancel) return;
 
@@ -653,7 +652,7 @@ namespace MultiBrowser
             if (data.Categories.Count > 0) selCat = data.Categories[0].Index;
             Store.Save(data);
             RefreshAll();
-            ShowToast("分类已删除", false);
+            ShowToast(Lang.T("分类已删除"), false);
         }
 
         /// <summary>点「分类 ▾」弹出的下拉菜单</summary>
@@ -684,20 +683,20 @@ namespace MultiBrowser
 
             Category cur = CurrentCat;
             int pos = cur == null ? -1 : data.Categories.IndexOf(cur);
-            ToolStripMenuItem up = new ToolStripMenuItem("当前分类上移");
+            ToolStripMenuItem up = new ToolStripMenuItem(Lang.T("当前分类上移"));
             up.Enabled = pos > 0;
             up.Click += delegate { MoveCategory(cur, -1); };
-            ToolStripMenuItem down = new ToolStripMenuItem("当前分类下移");
+            ToolStripMenuItem down = new ToolStripMenuItem(Lang.T("当前分类下移"));
             down.Enabled = cur != null && pos < data.Categories.Count - 1;
             down.Click += delegate { MoveCategory(cur, 1); };
             menu.Items.Add(up);
             menu.Items.Add(down);
 
             menu.Items.Add(new ToolStripSeparator());
-            ToolStripMenuItem rename = new ToolStripMenuItem("重命名当前分类");
+            ToolStripMenuItem rename = new ToolStripMenuItem(Lang.T("重命名当前分类"));
             rename.Enabled = cur != null;
             rename.Click += delegate { if (cur != null) RenameCategory(cur); };
-            ToolStripMenuItem del = new ToolStripMenuItem("删除当前分类");
+            ToolStripMenuItem del = new ToolStripMenuItem(Lang.T("删除当前分类"));
             del.Enabled = cur != null;
             del.Click += delegate { if (cur != null) DeleteCategory(cur); };
             menu.Items.Add(rename);
@@ -717,7 +716,7 @@ namespace MultiBrowser
             data.Categories.Insert(j, cat);
             Store.Save(data);
             RefreshAll();
-            ShowToast(string.Format("「{0}」已{1}", cat.Name, delta < 0 ? "上移" : "下移"), false);
+            ShowToast(string.Format(Lang.T("「{0}」已{1}"), cat.Name, delta < 0 ? Lang.T("上移") : Lang.T("下移")), false);
         }
         // ---------------- 配置增删改 ----------------
 
@@ -726,46 +725,46 @@ namespace MultiBrowser
             Category cat = CurrentCat;
             if (cat == null)
             {
-                ShowToast("请先创建一个分类", true);
+                ShowToast(Lang.T("请先创建一个分类"), true);
                 return;
             }
             int seq = cat.NextSeq();
             if (seq == 0)
             {
-                ShowToast("当前分类的配置已达上限（999 个）", true);
+                ShowToast(Lang.T("当前分类的配置已达上限（999 个）"), true);
                 return;
             }
             string number = Rules.Number(cat.Index, seq);
-            string def = "配置" + number;
-            string hint = string.Format("编号自动分配为 {0}\n数据目录：{1}", number,
+            string def = Lang.T("配置") + number;
+            string hint = string.Format(Lang.T("编号自动分配为 {0}\n数据目录：{1}"), number,
                                         Rules.DirFor(data.Root, number));
-            using (NameDialog dlg = new NameDialog("新建配置", "新建配置", def, hint, "添加"))
+            using (NameDialog dlg = new NameDialog(Lang.T("新建配置"), Lang.T("新建配置"), def, hint, Lang.T("添加")))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 ProfileConfig p = Store.CreateConfig(data, cat, dlg.Value);
                 if (p == null)
                 {
-                    ShowToast("当前分类的配置已达上限（999 个）", true);
+                    ShowToast(Lang.T("当前分类的配置已达上限（999 个）"), true);
                     return;
                 }
                 selSeq = p.Seq;
                 Store.Save(data);
                 RefreshAll();
-                ShowToast("已添加 " + p.Name + "（编号 " + number + "）", false);
+                ShowToast(string.Format(Lang.T("已添加「{0}」（编号 {1}）"), p.Name, number), false);
             }
         }
 
         private void RenameConfig(Category cat, ProfileConfig p)
         {
             if (cat == null || p == null) return;
-            using (NameDialog dlg = new NameDialog("重命名配置", "重命名配置", p.Name,
-                       string.Format("编号 {0} 与数据目录保持不变。", cat.NumberOf(p)), "保存"))
+            using (NameDialog dlg = new NameDialog(Lang.T("重命名配置"), Lang.T("重命名配置"), p.Name,
+                       string.Format(Lang.T("编号 {0} 与数据目录保持不变。"), cat.NumberOf(p)), Lang.T("保存")))
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 p.Name = dlg.Value;
                 Store.Save(data);
                 RefreshAll();
-                ShowToast("配置已重命名", false);
+                ShowToast(Lang.T("配置已重命名"), false);
             }
         }
 
@@ -775,9 +774,9 @@ namespace MultiBrowser
             bool removeData = false;
             if (askData)
             {
-                string msg = string.Format("删除配置「{0}」（编号 {1}）。\n\n是：同时删除浏览器数据目录\n{2}\n否：只删除列表项", 
+                string msg = string.Format(Lang.T("删除配置「{0}」（编号 {1}）。\n\n是：同时删除浏览器数据目录\n{2}\n否：只删除列表项"), 
                                            p.Name, cat.NumberOf(p), p.Dir);
-                DialogResult r = MessageBox.Show(this, msg, "删除配置", MessageBoxButtons.YesNoCancel,
+                DialogResult r = MessageBox.Show(this, msg, Lang.T("删除配置"), MessageBoxButtons.YesNoCancel,
                                                  MessageBoxIcon.Warning, MessageBoxDefaultButton.Button3);
                 if (r == DialogResult.Cancel) return;
                 removeData = (r == DialogResult.Yes);
@@ -787,7 +786,7 @@ namespace MultiBrowser
             if (selSeq == p.Seq) selSeq = -1;
             Store.Save(data);
             RefreshAll();
-            ShowToast("配置已删除" + (removeData ? "（含数据目录）" : ""), false);
+            ShowToast(removeData ? Lang.T("配置已删除（含数据目录）") : Lang.T("配置已删除"), false);
         }
 
         private void UninstallSelected()
@@ -796,13 +795,12 @@ namespace MultiBrowser
             ProfileConfig p = CurrentCfg;
             if (cat == null || p == null)
             {
-                ShowToast("请先选择一个配置", true);
+                ShowToast(Lang.T("请先选择一个配置"), true);
                 return;
             }
-            string msg = string.Format("卸载「{0}」（编号 {1}）？\n\n" +
-                        "将同时删除它的浏览器数据目录：\n{2}\n\n此操作不可恢复。",
+            string msg = string.Format(Lang.T("卸载「{0}」（编号 {1}）？\n\n将同时删除它的浏览器数据目录：\n{2}\n\n此操作不可恢复。"),
                         p.Name, cat.NumberOf(p), p.Dir);
-            if (MessageBox.Show(this, msg, "卸载配置", MessageBoxButtons.OKCancel,
+            if (MessageBox.Show(this, msg, Lang.T("卸载配置"), MessageBoxButtons.OKCancel,
                                 MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.OK)
                 return;
             Store.DeleteProfileData(p);
@@ -810,7 +808,7 @@ namespace MultiBrowser
             selSeq = -1;
             Store.Save(data);
             RefreshAll();
-            ShowToast("已卸载「" + p.Name + "」", false);
+            ShowToast(string.Format(Lang.T("已卸载「{0}」"), p.Name), false);
         }
 
         // ---------------- 启动 ----------------
@@ -821,7 +819,7 @@ namespace MultiBrowser
             ProfileConfig p = CurrentCfg;
             if (cat == null || p == null)
             {
-                ShowToast("请先选择一个配置", true);
+                ShowToast(Lang.T("请先选择一个配置"), true);
                 return;
             }
             if (string.IsNullOrEmpty(data.BrowserPath) || !File.Exists(data.BrowserPath))
@@ -835,7 +833,7 @@ namespace MultiBrowser
             string err = BrowserFinder.Launch(data.BrowserPath, p.Dir, p.ExtraArgs, out pid, out deElevated);
             if (err != null)
             {
-                ShowToast("启动失败：" + err, true);
+                ShowToast(Lang.T("启动失败：") + err, true);
                 return;
             }
             if (!deElevated && pid > 0)
@@ -844,7 +842,7 @@ namespace MultiBrowser
                 p.LastPidStart = StartTicksOf(pid);
                 Store.Save(data);
             }
-            ShowToast(string.Format("已启动「{0}」 · 编号 {1}", p.Name, cat.NumberOf(p)), false);
+            ShowToast(string.Format(Lang.T("已启动「{0}」 · 编号 {1}"), p.Name, cat.NumberOf(p)), false);
         }
 
         private static long StartTicksOf(int pid)
@@ -870,16 +868,14 @@ namespace MultiBrowser
             {
                 List<ProcInfo> all = ProcTools.FindBrowsers(null);
                 if (all.Count == 0) return true;
-                string msg = string.Format(
-                    "检测到 {0} 个浏览器进程正在运行（包括你平时自己用的）。\n\n" +
-                    "启动前全部关闭吗？未保存的网页会丢失。", all.Count);
-                if (MessageBox.Show(this, msg, "启动前关闭浏览器", MessageBoxButtons.YesNoCancel,
+                string msg = string.Format(Lang.T("检测到 {0} 个浏览器进程正在运行（包括你平时自己用的）。\n\n启动前全部关闭吗？未保存的网页会丢失。"), all.Count);
+                if (MessageBox.Show(this, msg, Lang.T("启动前关闭浏览器"), MessageBoxButtons.YesNoCancel,
                                     MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                     return false;
 
                 string err;
                 int n = ProcTools.KillAll(all, out err);
-                ShowToast(string.Format("已关闭 {0} 个浏览器进程", n), err != null);
+                ShowToast(string.Format(Lang.T("已关闭 {0} 个浏览器进程"), n), err != null);
                 return true;
             }
 
@@ -888,11 +884,9 @@ namespace MultiBrowser
             List<ProcInfo> mine = ProcTools.FindForProfile(cfg);
             if (mine.Count == 0) return true;
 
-            string m = string.Format(
-                "配置「{0}」（编号 {1}）的浏览器还在运行，共 {2} 个进程。\n\n" +
-                "要关闭它再重新启动吗？\n只关闭这个配置的进程，不影响你日常使用的浏览器。",
+            string m = string.Format(Lang.T("配置「{0}」（编号 {1}）的浏览器还在运行，共 {2} 个进程。\n\n要关闭它再重新启动吗？\n只关闭这个配置的进程，不影响你日常使用的浏览器。"),
                 cfg.Name, cat.NumberOf(cfg), mine.Count);
-            if (MessageBox.Show(this, m, "该配置正在运行", MessageBoxButtons.YesNo,
+            if (MessageBox.Show(this, m, Lang.T("该配置正在运行"), MessageBoxButtons.YesNo,
                                 MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
                 return false;
 
@@ -901,7 +895,7 @@ namespace MultiBrowser
             cfg.LastPid = 0;
             cfg.LastPidStart = 0;
             Store.Save(data);
-            ShowToast(string.Format("已关闭该配置的 {0} 个浏览器进程", killed), err2 != null);
+            ShowToast(string.Format(Lang.T("已关闭该配置的 {0} 个浏览器进程"), killed), err2 != null);
             return true;
         }
 
@@ -912,12 +906,12 @@ namespace MultiBrowser
             List<ProcInfo> mine = ProcTools.FindForProfile(cfg);
             if (mine.Count == 0)
             {
-                ShowToast("该配置的浏览器没有在运行", false);
+                ShowToast(Lang.T("该配置的浏览器没有在运行"), false);
                 return;
             }
-            string msg = string.Format("关闭配置「{0}」的 {1} 个浏览器进程？\n未保存的网页会丢失。",
+            string msg = string.Format(Lang.T("关闭配置「{0}」的 {1} 个浏览器进程？\n未保存的网页会丢失。"),
                                        cfg.Name, mine.Count);
-            if (MessageBox.Show(this, msg, "关闭该配置的浏览器", MessageBoxButtons.OKCancel,
+            if (MessageBox.Show(this, msg, Lang.T("关闭该配置的浏览器"), MessageBoxButtons.OKCancel,
                                 MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.OK)
                 return;
             string err;
@@ -925,7 +919,7 @@ namespace MultiBrowser
             cfg.LastPid = 0;
             cfg.LastPidStart = 0;
             Store.Save(data);
-            ShowToast(string.Format("已关闭 {0} 个进程", n), err != null);
+            ShowToast(string.Format(Lang.T("已关闭 {0} 个进程"), n), err != null);
         }
 
         private void OpenSelectedFolder()
@@ -945,7 +939,7 @@ namespace MultiBrowser
             }
             catch (Exception ex)
             {
-                ShowToast("打开目录失败：" + ex.Message, true);
+                ShowToast(Lang.T("打开目录失败：") + ex.Message, true);
             }
         }
 
@@ -959,15 +953,45 @@ namespace MultiBrowser
             try
             {
                 Clipboard.SetText(cmd);
-                ShowToast("启动命令已复制到剪贴板", false);
+                ShowToast(Lang.T("启动命令已复制到剪贴板"), false);
             }
             catch (Exception ex)
             {
-                ShowToast("复制失败：" + ex.Message, true);
+                ShowToast(Lang.T("复制失败：") + ex.Message, true);
             }
         }
 
         // ---------------- 浏览器 ----------------
+
+        /// <summary>切换界面语言：保存后重建整个界面</summary>
+        private void SetLanguage(string code)
+        {
+            data.Language = code;
+            Lang.Current = code;
+            Store.Save(data);
+            RebuildUi();
+            ShowToast(Lang.IsEnglish ? "Language: English" : "语言：中文", false);
+        }
+
+        private void RebuildUi()
+        {
+            SuspendLayout();
+            Controls.Clear();
+            if (card != null)
+            {
+                card.Dispose();
+                card = null;
+            }
+            if (tips != null)
+            {
+                tips.Dispose();
+                tips = null;
+            }
+            BuildUi();
+            RefreshAll();
+            ResumeLayout();
+            LayoutAll();
+        }
 
         private bool ChooseBrowser()
         {
@@ -978,7 +1002,7 @@ namespace MultiBrowser
                 Store.Save(data);
                 UpdateBrowserCard();
                 UpdateDetail();
-                ShowToast("已选择 " + BrowserFinder.NameOf(data.BrowserPath), false);
+                ShowToast(string.Format(Lang.T("已选择 {0}"), BrowserFinder.NameOf(data.BrowserPath)), false);
                 return true;
             }
         }
@@ -988,7 +1012,13 @@ namespace MultiBrowser
             ContextMenuStrip menu = new ContextMenuStrip();
             menu.Font = Theme.Base;
 
-            ToolStripMenuItem root = new ToolStripMenuItem("数据目录设置…");
+            // 语言切换（语言名本身不翻译）
+            ToolStripMenuItem lang = new ToolStripMenuItem(Lang.IsEnglish ? "中文 (Chinese)" : "English");
+            lang.Click += delegate { SetLanguage(Lang.IsEnglish ? Lang.Chinese : Lang.English); };
+            menu.Items.Add(lang);
+            menu.Items.Add(new ToolStripSeparator());
+
+            ToolStripMenuItem root = new ToolStripMenuItem(Lang.T("数据目录设置…"));
             root.Click += delegate
             {
                 using (SettingsDialog dlg = new SettingsDialog(data.Root, data.KillOwnBeforeLaunch, data.KillAllBeforeLaunch))
@@ -999,27 +1029,23 @@ namespace MultiBrowser
                     data.KillAllBeforeLaunch = dlg.KillAll;
                     Store.Save(data);
                     UpdateSubtitle();
-                    ShowToast("设置已保存", false);
+                    ShowToast(Lang.T("设置已保存"), false);
                 }
             };
 
-            ToolStripMenuItem open = new ToolStripMenuItem("打开数据根目录");
+            ToolStripMenuItem open = new ToolStripMenuItem(Lang.T("打开数据根目录"));
             open.Click += delegate { OpenFolder(data.Root); };
 
-            ToolStripMenuItem detect = new ToolStripMenuItem("重新检测浏览器");
+            ToolStripMenuItem detect = new ToolStripMenuItem(Lang.T("重新检测浏览器"));
             detect.Click += delegate { ChooseBrowser(); };
 
-            ToolStripMenuItem about = new ToolStripMenuItem("关于");
+            ToolStripMenuItem about = new ToolStripMenuItem(Lang.T("关于"));
             about.Click += delegate
             {
-                MessageBox.Show(this,
-                    "多开浏览器配置管理器 1.0\n\n" +
-                    "每个配置使用独立的 --user-data-dir 启动浏览器，\n" +
-                    "实现同一台电脑上多个账号同时在线。\n\n" +
-                    "编号规则：分类 01-99  +  配置 001-999\n" +
-                    "例如第 1 个分类下第 1 个配置 = 01001\n\n" +
-                    "数据文件：" + Store.DataFile,
-                    "关于", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, string.Format(
+                    Lang.T("多开浏览器配置管理器 {0}\n\n每个配置使用独立的 --user-data-dir 启动浏览器，\n实现同一台电脑上多个账号同时在线。\n\n编号规则：分类 01-99 + 配置 001-999\n例如第 1 个分类下第 1 个配置 = 01001\n\n数据文件：{1}"),
+                    Application.ProductVersion, Store.DataFile),
+                    Lang.T("关于"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             };
 
             menu.Items.Add(root);
@@ -1037,18 +1063,18 @@ namespace MultiBrowser
         {
             using (SaveFileDialog dlg = new SaveFileDialog())
             {
-                dlg.Title = "导出配置";
-                dlg.Filter = "配置文件 (*.json)|*.json";
-                dlg.FileName = "多开浏览器配置_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".json";
+                dlg.Title = Lang.T("导出配置");
+                dlg.Filter = Lang.T("配置文件 (*.json)|*.json");
+                dlg.FileName = Lang.T("多开浏览器配置_") + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".json";
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 try
                 {
                     File.WriteAllText(dlg.FileName, Store.Serialize(data), new UTF8Encoding(false));
-                    ShowToast("已导出到 " + Path.GetFileName(dlg.FileName), false);
+                    ShowToast(string.Format(Lang.T("已导出到 {0}"), Path.GetFileName(dlg.FileName)), false);
                 }
                 catch (Exception ex)
                 {
-                    ShowToast("导出失败：" + ex.Message, true);
+                    ShowToast(Lang.T("导出失败：") + ex.Message, true);
                 }
             }
         }
@@ -1057,8 +1083,8 @@ namespace MultiBrowser
         {
             using (OpenFileDialog dlg = new OpenFileDialog())
             {
-                dlg.Title = "导入配置";
-                dlg.Filter = "配置文件 (*.json)|*.json|所有文件 (*.*)|*.*";
+                dlg.Title = Lang.T("导入配置");
+                dlg.Filter = Lang.T("配置文件 (*.json)|*.json|所有文件 (*.*)|*.*");
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
 
                 AppData imp = null;
@@ -1068,12 +1094,12 @@ namespace MultiBrowser
                 }
                 catch (Exception ex)
                 {
-                    ShowToast("文件解析失败：" + ex.Message, true);
+                    ShowToast(Lang.T("文件解析失败：") + ex.Message, true);
                     return;
                 }
                 if (imp == null || imp.Categories == null)
                 {
-                    ShowToast("文件内容不是有效的配置", true);
+                    ShowToast(Lang.T("文件内容不是有效的配置"), true);
                     return;
                 }
 
@@ -1091,7 +1117,7 @@ namespace MultiBrowser
                         if (idx == 0) { skipped += (src.Configs == null ? 0 : src.Configs.Count); continue; }
                         target = new Category();
                         target.Index = idx;
-                        target.Name = string.IsNullOrEmpty(src.Name) ? ("分类-" + idx.ToString("D2")) : src.Name.Trim();
+                        target.Name = string.IsNullOrEmpty(src.Name) ? (Lang.T("分类-") + idx.ToString("D2")) : src.Name.Trim();
                         data.Categories.Add(target);
                         addedCats++;
                     }
@@ -1100,7 +1126,7 @@ namespace MultiBrowser
                     {
                         ProfileConfig sp = src.Configs[k];
                         if (sp == null) continue;
-                        string name = string.IsNullOrEmpty(sp.Name) ? "导入配置" : sp.Name.Trim();
+                        string name = string.IsNullOrEmpty(sp.Name) ? Lang.T("导入配置") : sp.Name.Trim();
                         ProfileConfig np = Store.CreateConfig(data, target, name);
                         if (np == null) { skipped++; continue; }
                         addedCfgs++;
@@ -1109,8 +1135,8 @@ namespace MultiBrowser
                 Store.Save(data);
                 if (data.Find(selCat) == null && data.Categories.Count > 0) selCat = data.Categories[0].Index;
                 RefreshAll();
-                string msg = string.Format("导入完成：新增 {0} 个分类、{1} 个配置", addedCats, addedCfgs);
-                if (skipped > 0) msg += string.Format("，{0} 个因数量上限被跳过", skipped);
+                string msg = string.Format(Lang.T("导入完成：新增 {0} 个分类、{1} 个配置"), addedCats, addedCfgs);
+                if (skipped > 0) msg += string.Format(Lang.T("，{0} 个因数量上限被跳过"), skipped);
                 ShowToast(msg, false);
             }
         }

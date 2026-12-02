@@ -18,7 +18,7 @@ namespace MultiBrowser
 
         public NameDialog(string caption, string title, string initial, string hint, string okText)
         {
-            Text = caption + " - 多开浏览器配置管理器";
+            Text = caption + Lang.T(" - 多开浏览器配置管理器");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -53,7 +53,7 @@ namespace MultiBrowser
             hintLabel.SetBounds(Theme.S(24), Theme.S(96), Theme.S(392), Theme.S(36));
 
             FlatButton cancel = new FlatButton();
-            cancel.Text = "取消";
+            cancel.Text = Lang.T("取消");
             cancel.Style = BtnStyle.Outline;
             cancel.SetBounds(Theme.S(232), Theme.S(168), Theme.S(88), Theme.S(38));
             cancel.DialogResult = DialogResult.Cancel;
@@ -83,7 +83,7 @@ namespace MultiBrowser
         {
             if (Value.Length == 0)
             {
-                hintLabel.Text = "名称不能为空";
+                hintLabel.Text = Lang.T("名称不能为空");
                 hintLabel.ForeColor = Theme.Danger;
                 box.Focus();
                 return;
@@ -161,7 +161,7 @@ namespace MultiBrowser
 
         public BrowserDialog(string current)
         {
-            Text = "选择浏览器 - 多开浏览器配置管理器";
+            Text = Lang.T("选择浏览器 - 多开浏览器配置管理器");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -172,14 +172,14 @@ namespace MultiBrowser
             ClientSize = new Size(Theme.S(540), Theme.S(430));
 
             Label t = new Label();
-            t.Text = "选择用于多开的浏览器";
+            t.Text = Lang.T("选择用于多开的浏览器");
             t.Font = Theme.H2;
             t.ForeColor = Theme.Text;
             t.BackColor = Color.White;
             t.SetBounds(Theme.S(24), Theme.S(18), Theme.S(460), Theme.S(28));
 
             Label st = new Label();
-            st.Text = "每个配置会以独立 --user-data-dir 启动，账号互不影响。";
+            st.Text = Lang.T("每个配置会以独立 --user-data-dir 启动，账号互不影响。");
             st.Font = Theme.Small;
             st.ForeColor = Theme.Muted;
             st.BackColor = Color.White;
@@ -191,26 +191,26 @@ namespace MultiBrowser
             list.SetBounds(Theme.S(24), Theme.S(78), Theme.S(492), Theme.S(238));
 
             FlatButton browse = new FlatButton();
-            browse.Text = "浏览其他程序…";
+            browse.Text = Lang.T("浏览其他程序…");
             browse.Style = BtnStyle.Outline;
             browse.SetBounds(Theme.S(24), Theme.S(332), Theme.S(140), Theme.S(38));
             browse.Click += delegate { Browse(); };
 
             FlatButton cancel = new FlatButton();
-            cancel.Text = "取消";
+            cancel.Text = Lang.T("取消");
             cancel.Style = BtnStyle.Outline;
             cancel.SetBounds(Theme.S(324), Theme.S(332), Theme.S(88), Theme.S(38));
             cancel.DialogResult = DialogResult.Cancel;
 
             FlatButton ok = new FlatButton();
-            ok.Text = "确定";
+            ok.Text = Lang.T("确定");
             ok.Style = BtnStyle.Primary;
             ok.SetBounds(Theme.S(420), Theme.S(332), Theme.S(96), Theme.S(38));
             ok.Click += delegate
             {
                 if (string.IsNullOrEmpty(chosenPath))
                 {
-                    MessageBox.Show(this, "请选择一个浏览器。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, Lang.T("请选择一个浏览器。"), Lang.T("提示"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 DialogResult = DialogResult.OK;
@@ -237,7 +237,7 @@ namespace MultiBrowser
             if (found.Count == 0)
             {
                 Label none = new Label();
-                none.Text = "没有自动检测到浏览器，请点击下方「浏览其他程序…」手动选择。";
+                none.Text = Lang.T("没有自动检测到浏览器，请点击下方「浏览其他程序…」手动选择。");
                 none.ForeColor = Theme.Muted;
                 none.Font = Theme.Base;
                 none.AutoSize = false;
@@ -278,8 +278,8 @@ namespace MultiBrowser
         {
             using (OpenFileDialog dlg = new OpenFileDialog())
             {
-                dlg.Title = "选择浏览器程序";
-                dlg.Filter = "可执行文件|*.exe|所有文件|*.*";
+                dlg.Title = Lang.T("选择浏览器程序");
+                dlg.Filter = Lang.T("可执行文件|*.exe|所有文件|*.*");
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                 {
                     chosenPath = dlg.FileName;
@@ -303,7 +303,7 @@ namespace MultiBrowser
 
         public SettingsDialog(string current, bool killOwn, bool killAll)
         {
-            Text = "设置 - 多开浏览器配置管理器";
+            Text = Lang.T("设置 - 多开浏览器配置管理器");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -314,21 +314,21 @@ namespace MultiBrowser
             ClientSize = new Size(Theme.S(620), Theme.S(384));
 
             Label t = new Label();
-            t.Text = "设置";
+            t.Text = Lang.T("设置");
             t.Font = Theme.H2;
             t.ForeColor = Theme.Text;
             t.BackColor = Color.White;
             t.SetBounds(Theme.S(24), Theme.S(14), Theme.S(560), Theme.S(28));
 
             Label sec1 = new Label();
-            sec1.Text = "① 浏览器数据根目录（--user-data-dir 的父目录）";
+            sec1.Text = Lang.T("① 浏览器数据根目录（--user-data-dir 的父目录）");
             sec1.Font = Theme.Bold;
             sec1.ForeColor = Theme.Text;
             sec1.BackColor = Color.White;
             sec1.SetBounds(Theme.S(24), Theme.S(50), Theme.S(560), Theme.S(20));
 
             Label st = new Label();
-            st.Text = "每新建一个配置，会在该目录下按编号创建独立文件夹（如 01001）。修改后只影响之后新建的配置。";
+            st.Text = Lang.T("每新建一个配置，会在该目录下按编号创建独立文件夹（如 01001）。修改后只影响之后新建的配置。");
             st.Font = Theme.Small;
             st.ForeColor = Theme.Muted;
             st.BackColor = Color.White;
@@ -341,21 +341,21 @@ namespace MultiBrowser
             box.SetBounds(Theme.S(24), Theme.S(106), Theme.S(476), Theme.S(28));
 
             FlatButton pick = new FlatButton();
-            pick.Text = "浏览…";
+            pick.Text = Lang.T("浏览…");
             pick.Style = BtnStyle.Outline;
             pick.SetBounds(Theme.S(508), Theme.S(106), Theme.S(88), Theme.S(32));
             pick.Click += delegate
             {
                 using (FolderBrowserDialog fb = new FolderBrowserDialog())
                 {
-                    fb.Description = "选择浏览器数据根目录";
+                    fb.Description = Lang.T("选择浏览器数据根目录");
                     if (Directory.Exists(box.Text)) fb.SelectedPath = box.Text;
                     if (fb.ShowDialog(this) == DialogResult.OK) box.Text = fb.SelectedPath;
                 }
             };
 
             Label sec2 = new Label();
-            sec2.Text = "② 程序数据文件（配置清单 data.json）";
+            sec2.Text = Lang.T("② 程序数据文件（配置清单 data.json）");
             sec2.Font = Theme.Bold;
             sec2.ForeColor = Theme.Text;
             sec2.BackColor = Color.White;
@@ -363,14 +363,14 @@ namespace MultiBrowser
 
             bool writable = Store.CanWrite(Store.DataDir);
             Label status = new Label();
-            status.Text = Store.DataDir + "\n" + (writable ? "状态：可写 ✓" : "状态：不可写 ✗（请在下面换目录，或用管理员身份运行）");
+            status.Text = Store.DataDir + "\n" + (writable ? Lang.T("状态：可写 ✓") : Lang.T("状态：不可写 ✗（请在下面换目录，或用管理员身份运行）"));
             status.Font = Theme.Tiny;
             status.ForeColor = writable ? Theme.Muted : Theme.Danger;
             status.BackColor = Color.White;
             status.SetBounds(Theme.S(24), Theme.S(172), Theme.S(500), Theme.S(40));
 
             FlatButton openData = new FlatButton();
-            openData.Text = "打开目录";
+            openData.Text = Lang.T("打开目录");
             openData.Style = BtnStyle.Outline;
             openData.SetBounds(Theme.S(508), Theme.S(170), Theme.S(88), Theme.S(32));
             openData.Click += delegate
@@ -384,14 +384,14 @@ namespace MultiBrowser
             };
 
             Label sec3 = new Label();
-            sec3.Text = "③ 启动前的进程处理";
+            sec3.Text = Lang.T("③ 启动前的进程处理");
             sec3.Font = Theme.Bold;
             sec3.ForeColor = Theme.Text;
             sec3.BackColor = Color.White;
             sec3.SetBounds(Theme.S(24), Theme.S(218), Theme.S(560), Theme.S(20));
 
             cbOwn = new CheckBox();
-            cbOwn.Text = "该配置的浏览器还在运行时，先关闭它再启动（只关这个配置自己的进程）";
+            cbOwn.Text = Lang.T("该配置的浏览器还在运行时，先关闭它再启动（只关这个配置自己的进程）");
             cbOwn.Font = Theme.Base;
             cbOwn.ForeColor = Theme.Text;
             cbOwn.BackColor = Color.White;
@@ -400,7 +400,7 @@ namespace MultiBrowser
             cbOwn.Checked = killOwn;
 
             cbAll = new CheckBox();
-            cbAll.Text = "启动前关闭所有浏览器进程（含你日常使用的，慎用：会关掉正在浏览的网页）";
+            cbAll.Text = Lang.T("启动前关闭所有浏览器进程（含你日常使用的，慎用：会关掉正在浏览的网页）");
             cbAll.Font = Theme.Base;
             cbAll.ForeColor = Theme.Danger;
             cbAll.BackColor = Color.White;
@@ -409,34 +409,34 @@ namespace MultiBrowser
             cbAll.Checked = killAll;
 
             Label tip = new Label();
-            tip.Text = "默认只关「本配置」的浏览器：按命令行里的 --user-data-dir 和上次启动的 PID 精确匹配，不会误杀日常浏览器。";
+            tip.Text = Lang.T("默认只关「本配置」的浏览器：按命令行里的 --user-data-dir 和上次启动的 PID 精确匹配，不会误杀日常浏览器。");
             tip.Font = Theme.Tiny;
             tip.ForeColor = Theme.Faint;
             tip.BackColor = Color.White;
             tip.SetBounds(Theme.S(42), Theme.S(294), Theme.S(554), Theme.S(34));
 
             FlatButton cancel = new FlatButton();
-            cancel.Text = "取消";
+            cancel.Text = Lang.T("取消");
             cancel.Style = BtnStyle.Outline;
             cancel.SetBounds(Theme.S(404), Theme.S(330), Theme.S(88), Theme.S(38));
             cancel.DialogResult = DialogResult.Cancel;
 
             FlatButton ok = new FlatButton();
-            ok.Text = "保存";
+            ok.Text = Lang.T("保存");
             ok.Style = BtnStyle.Primary;
             ok.SetBounds(Theme.S(508), Theme.S(330), Theme.S(88), Theme.S(38));
             ok.Click += delegate
             {
                 if (RootPath.Length == 0)
                 {
-                    MessageBox.Show(this, "目录不能为空。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, Lang.T("目录不能为空。"), Lang.T("提示"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
                 if (!Store.CanWrite(RootPath))
                 {
-                    if (MessageBox.Show(this, "该目录当前无法写入：\n" + RootPath +
-                                "\n\n仍然保存吗？（之后启动浏览器可能因无权限失败）",
-                                "目录不可写", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                    if (MessageBox.Show(this, Lang.T("该目录当前无法写入：\n") + RootPath +
+                                Lang.T("\n\n仍然保存吗？（之后启动浏览器可能因无权限失败）"),
+                                Lang.T("目录不可写"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                         return;
                 }
                 DialogResult = DialogResult.OK;
@@ -471,7 +471,7 @@ namespace MultiBrowser
 
         public ArgsDialog(string profileName, string headArgs, string current)
         {
-            Text = "启动参数 - 多开浏览器配置管理器";
+            Text = Lang.T("启动参数 - 多开浏览器配置管理器");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -482,14 +482,14 @@ namespace MultiBrowser
             ClientSize = new Size(Theme.S(640), Theme.S(360));
 
             Label t = new Label();
-            t.Text = "启动参数 · " + profileName;
+            t.Text = Lang.T("启动参数 · ") + profileName;
             t.Font = Theme.H2;
             t.ForeColor = Theme.Text;
             t.BackColor = Color.White;
             t.SetBounds(Theme.S(24), Theme.S(14), Theme.S(580), Theme.S(28));
 
             Label d1 = new Label();
-            d1.Text = "下面这条是程序自动添加的基础参数，不要重复填：";
+            d1.Text = Lang.T("下面这条是程序自动添加的基础参数，不要重复填：");
             d1.Font = Theme.Small;
             d1.ForeColor = Theme.Muted;
             d1.BackColor = Color.White;
@@ -504,7 +504,7 @@ namespace MultiBrowser
             head.SetBounds(Theme.S(24), Theme.S(68), Theme.S(592), Theme.S(26));
 
             Label d2 = new Label();
-            d2.Text = "附加参数（只保存在这个配置里，每次启动都会带上）：";
+            d2.Text = Lang.T("附加参数（只保存在这个配置里，每次启动都会带上）：");
             d2.Font = Theme.Small;
             d2.ForeColor = Theme.Muted;
             d2.BackColor = Color.White;
@@ -519,21 +519,20 @@ namespace MultiBrowser
             box.SetBounds(Theme.S(24), Theme.S(126), Theme.S(592), Theme.S(96));
 
             Label tip = new Label();
-            tip.Text = "示例：--lang=zh-CN  --window-size=1280,800  --disable-features=Translate\r\n" +
-                       "参数原样拼在命令行末尾；值里有空格就用英文双引号包起来。";
+            tip.Text = Lang.T("示例：--lang=zh-CN  --window-size=1280,800  --disable-features=Translate\r\n参数原样拼在命令行末尾；值里有空格就用英文双引号包起来。");
             tip.Font = Theme.Tiny;
             tip.ForeColor = Theme.Faint;
             tip.BackColor = Color.White;
             tip.SetBounds(Theme.S(24), Theme.S(228), Theme.S(592), Theme.S(38));
 
             FlatButton cancel = new FlatButton();
-            cancel.Text = "取消";
+            cancel.Text = Lang.T("取消");
             cancel.Style = BtnStyle.Outline;
             cancel.SetBounds(Theme.S(428), Theme.S(300), Theme.S(88), Theme.S(38));
             cancel.DialogResult = DialogResult.Cancel;
 
             FlatButton ok = new FlatButton();
-            ok.Text = "保存";
+            ok.Text = Lang.T("保存");
             ok.Style = BtnStyle.Primary;
             ok.SetBounds(Theme.S(528), Theme.S(300), Theme.S(88), Theme.S(38));
             ok.Click += delegate { DialogResult = DialogResult.OK; Close(); };

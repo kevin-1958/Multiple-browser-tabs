@@ -1,4 +1,4 @@
-# 多开浏览器配置管理器
+# 多开浏览器配置管理器 · Multi-Browser Profile Manager
 
 一个免安装的 Windows 小工具，用来管理「同一台电脑上同时登录多个账号」的浏览器环境。
 
@@ -9,53 +9,107 @@
 "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --user-data-dir="C:\Profiles\01001"
 ```
 
-## 运行
-
-双击 `dist\多开浏览器配置管理器.exe`，UAC 提示点「是」即可。
-
-- 程序请求**管理员权限**（`requireAdministrator`），原因见下面一节
-- 单文件绿色版，无需安装；删掉 exe 就等于卸载
-- 系统要求：Windows 10 / 11（自带 .NET Framework 4.8，无需另装运行时）
-- 已做代码签名，详见「数字签名」
-
-## 为什么需要管理员权限（以及浏览器不会被提权）
-
-上一版在部分机器上保存配置时报 `对路径 %AppData%\MultiBrowser 的访问被拒绝`，原因是数据目录
-的 ACL / 属主被其他进程（或更早的管理员运行）改过。现在：
-
-1. 清单里把执行级别改为 `requireAdministrator`，启动即提权，不再受这些 ACL 影响；
-2. 同时加了**数据目录自动回退**：启动时按
-   `MULTIBROWSER_DATA` → `%AppData%\MultiBrowser` → `exe 同级 MultiBrowserData` → `%ProgramData%\MultiBrowser`
-   逐个做写入测试，用第一个真正可写的目录，并在标题下方提示切换结果；
-3. 保存失败时弹窗会直接给出目标目录，并指向「设置 → 数据目录」。
-
-另外，**程序自身是管理员，但浏览器不是**：启动浏览器时程序会复制 `explorer.exe` 的令牌，
-用当前登录用户的普通权限创建进程（`CreateProcessWithTokenW`），
-避免浏览器以管理员身份跑（不安全、部分站点和自动更新会出问题）。降权失败时会自动退回普通启动。
-
-> 不想要 UAC：把 `src\app.manifest` 里的 `requireAdministrator` 改成 `highestAvailable`
-> （管理员账户仍提权、普通账户不弹窗）或 `asInvoker`，然后重新 `build.cmd`。
-
-## 数字签名
-
-exe 已用自签名代码签名证书签名：
-
-| 项目 | 值 |
+| 项目 | 说明 |
 | --- | --- |
-| 主题 | `CN=LQ Browser Tools, O=LQ, C=CN` |
-| 类型 | 自签名（Code Signing EKU），SHA-256 + 时间戳 |
-| 私钥 | `证书\MultiBrowser.pfx`，密码 `lq@2026` |
-| 公钥 | `证书\MultiBrowser.cer` |
+| 当前版本 | **1.1.0** |
+| 运行平台 | Windows 10 1809+ / Windows 11（x64 / ARM64，AnyCPU） |
+| 界面语言 | **中文 / English 可切换** |
+| 数字签名 | 已签名（自签名证书，见「数字签名」） |
+| 依赖 | 无第三方运行时，单个 exe |
 
-- 本机已把证书导入 **CurrentUser\受信任的根证书颁发机构** 和 **受信任的发布者**，
-  所以现在 `Get-AuthenticodeSignature` 显示 `Valid`。
-- 换电脑 / 重装系统后，双击 **`证书\install-cert.cmd`**（建议右键→以管理员身份运行，
-  这样会一并写入 LocalMachine，UAC 弹窗里才会显示发布者名而不是「未知发布者」）。
-- 重新编译时 `build.ps1` 会自动调用 `tools\sign.ps1` 用同一张证书重新签名，签名不会丢。
-- 如实说明：自签名只能解决「文件被篡改 / 未知发布者」这一层，**不能**让 SmartScreen 的
-  「Windows 已保护你的电脑」消失——那是云端信誉机制，只有购买正规 CA 代码签名证书才能彻底消除。
+---
 
-## 界面（参考草图布局，视觉重新设计）
+## 一、环境要求
+
+| 需要 | 说明 |
+| --- | --- |
+| 操作系统 | Windows 10（1809 及以上）/ Windows 11。**不支持** macOS / Linux |
+| .NET Framework | **4.8**（Win10 1903+ / Win11 系统自带；更老的系统需自行安装） |
+| 浏览器 | Microsoft Edge / Google Chrome / Mozilla Firefox / Brave 任一，程序会自动检测 |
+| 权限 | 主程序需要**管理员权限**（每次启动弹一次 UAC），用于写数据目录；安装包本身**不需要**管理员 |
+| 磁盘 | 程序本体 < 1 MB；每个配置的浏览器数据几十 MB 到几百 MB，建议放在非系统盘 |
+| 开发环境 | 仅从源码重编译时需要 Windows 自带的 `.NET Framework 4.x` 编译器（`csc.exe`），**不需要** Visual Studio / .NET SDK / Node.js |
+
+> 说明：程序是 WinForms + .NET Framework 4.8 编译的，不需要装任何 npm 包、Python 库或浏览器驱动。
+
+---
+
+## 二、从 GitHub 拿到项目后怎么跑
+
+```bash
+git clone git@github.com:kevin-1958/Multiple-browser-tabs.git
+cd Multiple-browser-tabs
+```
+
+三种方式，任选其一：
+
+### 方式 A：用安装包（推荐给普通用户）
+
+1. 双击根目录的 **`多开浏览器配置管理器-安装程序.exe`**
+2. 选择安装位置（默认 `%LocalAppData%\Programs\多开浏览器配置管理器`，当前用户目录，不需要管理员）
+3. 勾选需要的项：桌面快捷方式 / 开始菜单 / 安装后启动 / 导入签名证书 → 点「安装」
+4. 安装完成后桌面会有快捷方式；以后从开始菜单或桌面启动（启动时弹 UAC 点「是」）
+
+卸载：Windows「设置 → 应用 → 多开浏览器配置管理器」；或运行安装目录里的 `uninstall.exe`。
+卸载默认**保留**你的配置和浏览器数据，勾选删除才会一起清掉。
+
+### 方式 B：绿色版（推荐给不想安装的人）
+
+1. 找到 **`dist\多开浏览器配置管理器.exe`**
+2. 复制到任意目录（不要在压缩包里直接双击），双击运行，UAC 点「是」
+3. 想放 U 盘/移动硬盘也可以，但要在同一台机器上用（浏览器数据跟着配置目录走）
+
+### 方式 C：从源码重新编译
+
+只需要系统自带的编译器，无需安装任何 SDK：
+
+```bat
+build.cmd
+```
+
+- 脚本会调用 `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`
+- 产物：`dist\多开浏览器配置管理器.exe`（自动签名，前提是 `证书\MultiBrowser.pfx` 存在）
+- 重新打包安装程序：
+
+```bat
+csc /target:winexe /out:"多开浏览器配置管理器-安装程序.exe" ^
+    /win32icon:src\app.ico /win32manifest:tools\setup.manifest ^
+    /resource:dist\多开浏览器配置管理器.exe,Payload.exe ^
+    /resource:证书\MultiBrowser.cer,Cert.cer ^
+    /r:System.dll /r:System.Core.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll ^
+    tools\Setup.cs tools\SetupInfo.cs
+```
+
+> 仓库里**没有** `证书\MultiBrowser.pfx`（私钥），所以 `build.ps1` 会跳过签名并给出警告。
+> 想用自己的证书签：`powershell -File tools\sign.ps1 -Exe dist\多开浏览器配置管理器.exe -Pfx 你的.pfx -Password 你的密码`
+
+---
+
+## 三、部署到其他电脑 / 批量部署
+
+| 场景 | 做法 |
+| --- | --- |
+| 单机绿色 | 复制 `dist\多开浏览器配置管理器.exe` 过去，双击即用 |
+| 多机静默安装 | `多开浏览器配置管理器-安装程序.exe /S /D=D:\Apps\MultiBrowser` |
+| 静默卸载 | `uninstall.exe --uninstall /S`（加 `/REMOVEDATA` 连数据一起删） |
+| 让 Windows 信任签名 | 把 `证书\MultiBrowser.cer` + `证书\install-cert.cmd` 一起发过去，右键以管理员运行 |
+| 迁移已有配置 | 复制 `%AppData%\MultiBrowser\data.json` 和「环境目录」下所有 `01xxx` 文件夹到新机器同路径 |
+| 便携数据目录 | 设置环境变量 `MULTIBROWSER_DATA=D:\多开数据` 后再启动 |
+
+---
+
+## 四、中英文切换
+
+- 位置：右上角 **⚙ → 菜单第一项**（`English` / `中文 (Chinese)`）
+- 切换后**整个界面立即重建**为对应语言，无需重启；选择保存在 `data.json` 的 `Language` 字段，下次启动保持
+- 覆盖范围：主窗口、所有弹窗、右键菜单、提示语、错误信息（英文界面下分类/配置名称等**用户数据**保持原样，不会翻译）
+- 安装程序目前只有中文；程序本体是中英双语
+
+![English UI](shots/en-selected.png)
+
+---
+
+## 五、界面
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -78,20 +132,25 @@ exe 已用自签名代码签名证书签名：
 └──────────────────────────────────────────────────────────────┘
 ```
 
-## 使用流程
+![主界面](shots/selected.png)
 
-1. 点底部中间的「选择浏览器」，选 Edge / Chrome / Firefox（自动检测已安装的浏览器，也可手动指定 exe）。
+---
+
+## 六、使用流程
+
+1. 点底部中间的「选择浏览器」，选 Edge / Chrome / Firefox（自动检测，也可手动指定 exe）。
 2. 点「＋ 新建分类」建分类，填名字，确定即自动保存。
 3. 点「＋ 新建配置」建配置，填名字即自动保存，编号自动分配。
 4. 单击头像卡片 → 下方详情卡显示编号、数据目录、启动命令。
 5. 双击头像卡片（或回车、或点「启动浏览器」）→ 用该配置的独立目录启动浏览器。
-6. 右键头像：启动 / 重命名 / 打开数据目录 / 复制启动命令 / 删除配置。
+6. 右键头像：启动 / 关闭该配置的浏览器 / 重命名 / 启动参数… / 打开数据目录 / 复制启动命令 / 删除。
 7. 右键分类标签：上移 / 下移 / 重命名 / 删除。
 8. 「分类 ▾」下拉：列出全部分类（带编号和勾选），可快速跳转、当前分类上移/下移、重命名、删除。
-9. 分类行放不下时会横向滚动，右下角有「↔ 滚轮可横向滚动」提示和位置条。
-10. 右上角齿轮：数据目录设置、打开数据目录、重新检测浏览器、关于。
+9. 右上角 ⚙：语言切换、数据目录设置、打开数据根目录、重新检测浏览器、关于。
 
-## 编号与目录规则
+---
+
+## 七、编号与目录规则
 
 | 项目 | 规则 | 示例 |
 | --- | --- | --- |
@@ -101,66 +160,35 @@ exe 已用自签名代码签名证书签名：
 | 数据目录 | `<数据根目录>\<编号>` | `…\Profiles\01001` |
 
 - 删除某个配置后，该序号会被下一个新配置复用；分类号同理，取最小的空闲号。
+- 分类排序（上移/下移）**只改显示顺序**，编号与已有数据目录不变，避免把账号指向错目录。
 - 每个配置的数据目录在首次启动浏览器时自动创建。
-- 数据根目录可在齿轮 →「数据目录设置」修改，只影响之后新建的配置。
 
-## 三大浏览器的参数差异
+---
 
-| 浏览器 | 实际参数 |
-| --- | --- |
-| Edge / Chrome / Brave（Chromium 内核） | `--user-data-dir="<目录>" --no-first-run --no-default-browser-check` |
-| Firefox | `-profile "<目录>" -no-remote` |
-
-Firefox 不支持 `--user-data-dir`，用的是 `-profile`，效果等价（同样一个账号一份数据目录）。
-
-## 卸载 / 删除
-
-- 底部「卸载」：删除当前选中配置，并连同它的浏览器数据目录一起删除（二次确认，不可恢复）。
-- 右键「删除配置」：可选「只删列表」或「连数据一起删」。
-- 右键分类「删除分类」：可选是否一并删除该分类下所有配置的数据目录。
-- 本程序本身是绿色单文件，直接删 exe 即可。
-
-## 导入 / 导出
-
-- 导出：把全部分类与配置保存成 JSON（含编号、目录、浏览器路径）。
-- 导入：按分类名合并，同名分类下的配置追加进去，编号按当前规则重新分配，
-  不会覆盖已有数据；超过 99 分类 / 999 配置的部分会被跳过并提示。
-
-## 数据存放位置
-
-| 内容 | 路径 |
-| --- | --- |
-| 配置文件 | `%AppData%\MultiBrowser\data.json`（不可写时自动回退） |
-| 出错日志 | `%AppData%\MultiBrowser\app.log`、`%Temp%\MultiBrowser-error.log` |
-| 浏览器数据 | 默认 `%LocalAppData%\MultiBrowser\Profiles\<编号>` |
-| 证书 / 私钥 | `证书\` |
-
-便携模式：设置环境变量 `MULTIBROWSER_DATA=D:\多开数据` 后再启动，配置就存到指定目录。
-
-## 启动前的进程处理
-
-点「启动浏览器」时，程序不会闷头就把浏览器全关了，分两层：
+## 八、启动前的进程处理
 
 | 模式 | 行为 | 默认 |
 | --- | --- | --- |
-| 只关本配置 | 若这个配置自己的浏览器还在运行，弹窗问「关闭后重新启动？」，确认才关 | ✅ 开 |
+| 只关本配置 | 该配置自己的浏览器还在运行 → 弹窗确认后只关它 | ✅ 开 |
 | 关闭所有浏览器 | 检测到任意浏览器进程就弹窗，确认后全部 `taskkill /F /T` | ❌ 关 |
 
-判定「是不是本配置的进程」有两条证据，都不用进程名一刀切：
+判定「是不是本配置的进程」有两条证据，都不按进程名一刀切：
 
 1. WMI 读命令行，里面带本配置的 `--user-data-dir="…\01001"`（Firefox 是 `-profile "…"`）；
-2. 上次启动时记下的 PID + 进程启动时间（防止 PID 被系统复用后误杀别的程序）。
+2. 上次启动时记下的 PID + 进程启动时间（防止 PID 复用误杀）。
 
 两个都匹配不上就不动它。所以你在同一个 Edge 里开着网页、同时用另一个配置开小号，互不影响。
 
-右键配置还有「关闭该配置的浏览器」，手动关单个配置；确认框里会写清要关几个进程。
+---
 
-## 每个配置的启动参数
+## 九、每个配置的启动参数
 
-右键配置 →「启动参数…」，可以给单个配置追加固定参数（存在 data.json 里，跟 01001 这个目录绑定），
-每次启动、复制命令都会原样带上。基础参数（`--user-data-dir` 之类）不用填，程序自己加。
+右键配置 →「启动参数…」，可以给单个配置追加固定参数（存在 data.json 里，跟 01001 绑定），
+每次启动、复制命令都会原样带上。基础参数（`--user-data-dir` 之类）程序自己加，不用重复填。
 
-## 关于「虚拟硬件配置 / 指纹伪装」
+---
+
+## 十、关于「虚拟硬件配置 / 指纹伪装」
 
 **技术上先说清楚：启动参数改不了硬件指纹。**
 
@@ -169,80 +197,119 @@ Firefox 不支持 `--user-data-dir`，用的是 `-profile`，效果等价（同�
   商业指纹浏览器（Multilogin / AdsPower 那类）是自己 fork Chromium 改内核，不是传参能实现的。
 - `--disable-blink-features=AutomationControlled` 对咱们没用：本程序不是 WebDriver/Playwright 启动的，
   页面里 `navigator.webdriver` 本来就是 `false`，这条参数等于没加。
-- 真要做伪装只有两条路：换内核（fork Chromium，几个月工作量，每次内核升级要重做），
-  或者开 `--remote-debugging-port` 用 CDP 注入 JS 覆盖 `navigator`/`canvas`。后者本身就是可检测特征
-  （调试端口、注入时序都查得出来），主流风控早就能识别，属于「看着有用」。
-- 退一步说：同一个配置本来就是同一份 profile —— Cookie、localStorage、设置、窗口大小都是固定的，
-  时区和语言跟随系统，不会今天北京明天上海。要「固定」这件事，程序已经天然做到了。
+- 真要做伪装只有两条路：换内核（fork Chromium，几个月工作量），或者开 `--remote-debugging-port`
+  用 CDP 注入 JS 覆盖 `navigator`/`canvas`。后者本身就是可检测特征（调试端口、注入时序），
+  主流风控早就能识别，属于「看着有用」。
+- 同一个配置本来就是同一份 profile —— Cookie、localStorage、设置、窗口大小都固定，时区语言跟随系统。
 
-**我不打算把「随机指纹 / 反检测注入」做进这个工具**：那是专门用来对抗平台风控的，
-技术上不靠谱，而且多数平台的服务条款本身就禁止多账号，被判定为规避风控的后果是封号。
-参数框留给你按需添加，加了什么、风险自负。
-## 快捷键
+**不打算把「随机指纹 / 反检测注入」做进这个工具**：那是专门对抗平台风控的，技术上不靠谱，
+而且多数平台的服务条款禁止多账号。参数框留给你按需添加，风险自负。
 
-| 按键 | 功能 |
+---
+
+## 十一、数字签名
+
+exe 已用自签名代码签名证书签名：
+
+| 项目 | 值 |
 | --- | --- |
-| Enter | 启动当前选中的配置 |
-| Ctrl + N | 新建配置 |
-| Ctrl + Shift + N | 新建分类 |
-| 滚轮（分类行 / 配置行） | 横向滚动，配置多时底部有位置指示条 |
+| 主题 | `CN=LQ Browser Tools, O=LQ, C=CN` |
+| 类型 | 自签名（Code Signing EKU），SHA-256 + 时间戳 |
+| 私钥 | `证书\MultiBrowser.pfx`，密码 `lq@2026`（**未提交到仓库**） |
+| 公钥 | `证书\MultiBrowser.cer` |
 
-## 安装程序（推荐给不想折腾的人）
+- 换电脑后双击 `证书\install-cert.cmd`（建议右键→以管理员身份运行），签名就会显示为「有效」，
+  UAC 弹窗里也会显示发布者名称。
+- 自签名只能解决「未知发布者 / 文件被篡改」这一层，**不能**消除 SmartScreen 的「Windows 已保护你的电脑」
+  ——那是云端信誉机制，只有正规 CA 证书才能彻底消除。
 
-根目录的 **`多开浏览器配置管理器-安装程序.exe`**（约 130 KB，数字签名有效）就是打包好的安装包：
+---
 
-- 双击 → 选安装位置 → 安装，默认装到 `%LocalAppData%\Programs\多开浏览器配置管理器`
-  （**当前用户目录，安装时不弹 UAC**；程序本身启动时才申请管理员）
-- 勾选项：桌面快捷方式 / 开始菜单快捷方式 / 安装后立即启动 / 导入签名证书
-- 卸载：Windows「设置 → 应用 → 多开浏览器配置管理器」，或安装目录里的 `uninstall.exe`
-- 静默安装（适合批量部署）：`"…安装程序.exe" /S /D=D:\Apps\MultiBrowser`
-- 静默卸载：`uninstall.exe --uninstall /S`；加 `/REMOVEDATA` 连配置和浏览器数据一起删
-- 卸载默认**保留**你的配置与浏览器数据
+## 十二、数据存放位置
 
-安装包自身结构：把主程序作为资源嵌进去，安装时释放；卸载信息写 HKCU，不需要管理员权限。
-## 源码与重新编译
+| 内容 | 路径 |
+| --- | --- |
+| 配置文件 | `%AppData%\MultiBrowser\data.json`（不可写时自动回退到 exe 同级 `MultiBrowserData\` 或 `%ProgramData%`） |
+| 出错日志 | `%AppData%\MultiBrowser\app.log`、`%Temp%\MultiBrowser-error.log` |
+| 浏览器数据 | 默认 `%LocalAppData%\MultiBrowser\Profiles\<编号>` |
+| 证书 / 私钥 | 仓库的 `证书\` 目录 |
+
+---
+
+## 十三、常见问题（FAQ）
+
+**Q：提示“保存配置失败：对路径 … 的访问被拒绝”？**
+A：1.0.1 起主程序已改为管理员权限启动，正常不会再出现；若仍出现，检查数据目录 ACL，或 ⚙→「数据目录设置」换一个可写目录（对话框会直接显示“可写 / 不可写”）。
+
+**Q：启动时提示“该配置正在运行”？**
+A：这个配置的浏览器还开着，选「是」会先关掉它（只关这个配置的进程）再启动；不想关就取消，直接切到那个已打开的窗口即可。
+
+**Q：为什么启动要弹 UAC？**
+A：程序要写 `%AppData%` 下的配置和浏览器数据目录。不想弹，可以把 `src\app.manifest` 里的
+`requireAdministrator` 改成 `highestAvailable` 或 `asInvoker` 后重新 `build.cmd`（数据目录回退逻辑仍在）。
+
+**Q：可以同时开多少个？**
+A：分类 99 × 配置 999 = 99900 个上限，实际受内存和磁盘限制（每个浏览器实例几百 MB）。
+
+**Q：浏览器更新后数据还在吗？**
+A：在。数据跟配置目录绑定，与浏览器版本无关。
+
+**Q：杀毒报毒？**
+A：自签名 exe 容易出现启发式误报。可把程序目录加入白名单，或自己用 `build.cmd` 重新编译。
+
+---
+
+## 十四、目录结构
 
 ```
-src\
-  Models.cs        数据模型、编号规则
-  Store.cs         JSON 读写、数据目录回退、编号分配、删除数据目录
-  BrowserFinder.cs 浏览器检测、启动参数、启动进程（含降权）
-  ProcessLaunch.cs 管理员/普通用户令牌处理（CreateProcessWithTokenW）
-  Theme.cs         配色、字体、圆角绘制、DPI 缩放
-  Controls.cs      自绘控件（按钮、分类标签、配置卡片、详情卡、滚动条容器）
-  Dialogs.cs       新建/重命名、选择浏览器、设置 三个弹窗
-  MainForm.cs      主窗口布局与全部交互
-  Program.cs       入口、滚轮消息路由、异常兜底
-  AssemblyInfo.cs  版本信息
-  app.manifest     管理员权限 / DPI 感知 / 兼容性
-  app.ico          程序图标
-证书\             MultiBrowser.cer（公钥）、MultiBrowser.pfx（私钥）、install-cert.cmd
-tools\            开发辅助：sign.ps1 签名、shot.cs 离线截图、TestCore.cs 逻辑测试、Probe.cs 窗口探测
-build.ps1         一键编译 + 自动签名（cmd: build.cmd）
-多开浏览器配置管理器-安装程序.exe   安装包（源码见 tools\Setup.cs）
+多开浏览器配置管理器-安装程序.exe   安装包（源码 tools\Setup.cs）
+build.cmd / build.ps1              一键编译 + 自动签名
+dist\多开浏览器配置管理器.exe        绿色版主程序
+src\                               程序源码（WinForms / .NET Framework 4.8）
+  Lang.cs                          中英文词典
+  MainForm.cs                      主窗口
+  Controls.cs                      自绘控件
+  Dialogs.cs                       弹窗
+  Store.cs / Models.cs             数据与编号规则
+  ProcTools.cs / ProcessLaunch.cs  进程处理与降权启动
+  Theme.cs / Program.cs / app.manifest / app.ico
+tools\                             开发辅助：测试、截图、图标生成、签名、安装器源码
+证书\                              公钥证书 + 安装证书脚本
+shots\                             界面截图
 ```
 
-编译只依赖系统自带的 .NET Framework 4.8 编译器，不需要 Visual Studio / .NET SDK：
+### 测试
 
+```bat
+:: 核心逻辑（30 项）
+csc /target:exe /main:MultiBrowser.TestCore /out:TestCore.exe src\*.cs tools\TestCore.cs
+:: 界面回归（24 项）
+csc /target:exe /main:MultiBrowser.GuiTest /out:GuiTest.exe src\*.cs tools\GuiTest.cs
+:: 安装 / 卸载（12 项）
+csc /target:exe /main:MultiBrowserSetup.SetupTest /out:SetupTest.exe tools\Setup.cs tools\SetupInfo.cs tools\SetupTest.cs
 ```
-build.cmd
-```
 
-产物在 `dist\多开浏览器配置管理器.exe`（约 80 KB，已签名）。
+---
 
-## 说明
+## 十五、English quick start
 
-- 程序不修改任何浏览器安装目录和快捷方式，只按需用独立数据目录新开浏览器实例。
-- 同一配置重复启动是安全的：已经在跑时，浏览器会切到那个实例而不是再开一份。
-- 「卸载」按钮的语义是**卸载某个配置及其数据**，不是卸载本程序。
+1. **Environment**: Windows 10 1809+ / 11, .NET Framework 4.8 (preinstalled), any Chromium/Firefox browser.
+2. **Run**: double-click `dist\多开浏览器配置管理器.exe` (accept the UAC prompt — it needs admin to write its data folder),
+   or run the installer at the repo root.
+3. **Switch language**: ⚙ (top-right) → `中文 (Chinese)` / `English`.
+4. **Build from source**: `build.cmd` (uses the built-in `csc.exe`; no SDK required).
 
-## 更新记录
+Each profile launches the browser with its own `--user-data-dir`, keeping accounts isolated.
+
+---
+
+## 十六、更新记录
 
 | 版本 | 内容 |
 | --- | --- |
-| 1.0.4 | 启动前进程处理（默认只关本配置，可选关闭全部，均需确认）；右键「关闭该配置的浏览器」；每个配置可保存自定义启动参数；设置里新增启动选项 |
-| 1.0.3 | 默认窗口高度减少 100px；分类行右下角增加「↔ 滚轮可横向滚动」提示；新增「分类 ▾」下拉菜单（跳转 + 上移/下移 + 重命名/删除）；分类支持顺序调整，排序只改显示顺序、编号与数据目录不变 |
-| 1.0.2 | 修复右键头像/分类时报「无法访问已释放的对象（ConfigTile）」：选中改为就地刷新、右键菜单在鼠标位置弹出、重建列表时旧控件延迟释放；新增 `tools\GuiTest.cs` 界面回归测试 |
-| 1.0.1 | 改为管理员权限启动（`requireAdministrator`）；数据目录自动回退 + 可写状态检测；浏览器降权启动（不以管理员身份跑）；代码签名 |
+| 1.1.0 | 中英文界面切换（⚙ → English）；新图标；文档补充环境要求与部署说明 |
+| 1.0.4 | 启动前进程处理（默认只关本配置，可选关闭全部）；每个配置可保存自定义启动参数；设置里新增启动选项 |
+| 1.0.3 | 默认窗口高度减少 100px；分类行滚动提示；「分类 ▾」下拉菜单；分类顺序调整 |
+| 1.0.2 | 修复右键头像/分类报「无法访问已释放的对象」；右键菜单改为鼠标位置弹出；旧控件延迟释放 |
+| 1.0.1 | 管理员权限启动；数据目录自动回退；浏览器降权启动；代码签名 |
 | 1.0.0 | 首个版本：分类/配置管理、编号规则、多浏览器启动、导入导出、卸载 |
-

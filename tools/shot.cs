@@ -158,6 +158,36 @@ namespace MultiBrowser
             Shot(f4, Path.Combine(outDir, "small.png"));
             f4.Close();
 
+            // 英文界面
+            AppData en = DemoData(outDir);
+            en.Language = "en";
+            Store.Save(en);
+            MainForm f5 = new MainForm();
+            f5.Show();
+            Pump();
+            Set(f5, "selCat", 1);
+            Set(f5, "selSeq", 2);
+            Call(f5, "RefreshAll", null, null);
+            Pump();
+            Shot(f5, Path.Combine(outDir, "en-selected.png"));
+            f5.Close();
+
+            SettingsDialog sd2 = new SettingsDialog(en.Root, true, false);
+            sd2.Show();
+            Pump();
+            Shot(sd2, Path.Combine(outDir, "en-settings.png"));
+            sd2.Close();
+
+            ArgsDialog ad2 = new ArgsDialog("李四号",
+                "--user-data-dir=\"C:\\Profiles\\01002\" --no-first-run --no-default-browser-check",
+                "--lang=zh-CN --window-size=1280,800");
+            ad2.Show();
+            Pump();
+            Shot(ad2, Path.Combine(outDir, "en-args.png"));
+            ad2.Close();
+            Lang.Current = "zh";
+            Store.Save(d);
+
             Console.WriteLine("OK " + outDir);
         }
 
